@@ -1,6 +1,6 @@
 # Tengwar Minimal
 
-A minimalist Android launcher with on-device screen-time stats and a habit tracker.
+A minimalist Android launcher: a clock and a text list of apps. Modules you turn on add screen-time stats, a habit tracker and a pause before opening the apps you want to use less.
 
 > **Status:** early development. The project foundation (milestone M0) is in progress, and there is no release to install yet.
 
@@ -20,7 +20,9 @@ On Windows, run `.\gradlew.bat assembleDebug` instead.
 
 ## Documentation
 
-- [Project brief](docs/PROJECT_BRIEF.md): scope, technical decisions and roadmap.
+- [Project brief](docs/PROJECT_BRIEF.md): scope, principles, decisions and roadmap.
+- [Design spec](docs/design/README.md): tokens, components and screens.
+- [Architecture decisions](docs/decisions/): the context and consequences of the technical decisions.
 - [CLAUDE.md](CLAUDE.md): working rules for Claude Code, the AI coding agent used to build this project.
 
 ## License
