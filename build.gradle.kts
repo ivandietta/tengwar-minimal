@@ -1,5 +1,8 @@
-// Top-level build file where you can add configuration options common to all sub-projects/modules.
+// The plugins that the convention plugins in build-logic apply. Declaring them here without
+// applying them loads them once for the whole build, so every module uses the same copy
+// (ADR-0002).
 plugins {
     alias(libs.plugins.android.application) apply false
+    alias(libs.plugins.android.library) apply false
     alias(libs.plugins.kotlin.compose) apply false
 }

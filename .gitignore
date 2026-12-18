@@ -1,7 +1,7 @@
-# Gradle and Kotlin build output
+# Gradle and Kotlin build output, in every module and in build-logic
 .gradle
 .kotlin
-/build
+build/
 /captures
 .externalNativeBuild
 .cxx

@@ -3,25 +3,20 @@ import javax.xml.XMLConstants
 import javax.xml.parsers.DocumentBuilderFactory
 import org.w3c.dom.Element
 
+// The SDK levels, Java version, Kotlin and Lint settings and the Compose setup come from the
+// convention plugins in build-logic (ADR-0002).
 plugins {
-    alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.compose)
+    id("tengwar.android.application")
+    id("tengwar.android.compose")
 }
 
 android {
     namespace = "io.github.ivandietta.tengwarminimal"
-    compileSdk {
-        version = release(37) { minorApiLevel = 1 }
-    }
 
     defaultConfig {
         applicationId = "io.github.ivandietta.tengwarminimal"
-        minSdk = 29
-        targetSdk = 37
         versionCode = 1
         versionName = "1.0"
-
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
@@ -32,23 +27,10 @@ android {
             }
         }
     }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
-    }
-    buildFeatures {
-        compose = true
-    }
-    // Warnings fail the build (brief, section 5). The checks that only report a newer
-    // dependency version are off: Dependabot proposes those updates instead.
-    lint {
-        warningsAsErrors = true
-        disable += setOf("AndroidGradlePluginVersion", "GradleDependency", "NewerVersionAvailable")
-    }
 }
 
 dependencies {
-    implementation(platform(libs.androidx.compose.bom))
+    implementation(project(":core:design-system"))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.ui)
@@ -57,7 +39,6 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     testImplementation(libs.junit)
-    androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
