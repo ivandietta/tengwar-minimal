@@ -7,7 +7,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import io.github.ivandietta.tengwarminimal.ui.theme.TengwarMinimalTheme
+import io.github.ivandietta.tengwarminimal.core.designsystem.theme.TengwarMinimalTheme
 
 /**
  * The launcher's main page. Empty for now: the clock, the module cards and the pinned apps

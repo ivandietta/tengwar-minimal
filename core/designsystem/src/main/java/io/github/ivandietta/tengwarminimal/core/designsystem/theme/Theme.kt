@@ -1,6 +1,5 @@
-package io.github.ivandietta.tengwarminimal.ui.theme
+package io.github.ivandietta.tengwarminimal.core.designsystem.theme
 
-import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -33,6 +32,11 @@ private val LightColorScheme = lightColorScheme(
     */
 )
 
+/**
+ * The app's theme. For now it is the Material 3 theme from the Android Studio template, with
+ * dynamic color on Android 12 and later. M1 replaces it with the Mono palette and the type scale
+ * of the design spec (section 2).
+ */
 @Composable
 fun TengwarMinimalTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
