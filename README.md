@@ -23,7 +23,21 @@ On Windows, run `.\gradlew.bat assembleDebug` instead.
 - [Project brief](docs/PROJECT_BRIEF.md): scope, principles, decisions and roadmap.
 - [Design spec](docs/design/README.md): tokens, components and screens.
 - [Architecture decisions](docs/decisions/): the context and consequences of the technical decisions.
-- [CLAUDE.md](CLAUDE.md): working rules for Claude Code, the AI coding agent used to build this project.
+- [Contributing](CONTRIBUTING.md): how issues, branches and pull requests work.
+
+## How this was built
+
+Tengwar Minimal is built by directing an AI coding agent, [Claude Code](https://code.claude.com/docs/en/overview). The maintainer decides the scope, approves each plan and reviews each change before it merges. Commits that Claude co-wrote carry a `Co-Authored-By` trailer.
+
+The setup is part of the repository:
+
+- [`CLAUDE.md`](CLAUDE.md): commands, global rules and the workflow, loaded in every session.
+- [`.claude/rules/`](.claude/rules/): rules for Kotlin code, Gradle modules, docs and GitHub configuration, each loaded only when Claude works on the files it covers.
+- [`.claude/skills/`](.claude/skills/): `/slice` plans a change from its issue, `/check` runs the checks and `/adr` writes a decision record.
+- [`.claude/settings.json`](.claude/settings.json): shared permissions.
+- [`REVIEW.md`](REVIEW.md): what code review treats as important here.
+
+Rules that must always hold are not left to instructions: CI, the ruleset on `main` and permission rules enforce them. [Section 9 of the brief](docs/PROJECT_BRIEF.md#9-working-with-claude-code) describes the loop for each change.
 
 ## License
 

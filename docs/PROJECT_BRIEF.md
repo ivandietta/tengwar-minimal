@@ -2,7 +2,7 @@
 
 **Minimalist Android launcher with on-device modules for screen time, habits and a pause before opening apps.**
 
-Last changed: 3 December 2026.
+Last changed: 18 December 2026.
 
 This brief says what we are building, why, and in what order. Each topic lives in one document, and documents state only current decisions: when a decision changes, edit the document that owns it and delete what it replaces. Git history keeps the earlier versions.
 
@@ -11,7 +11,9 @@ This brief says what we are building, why, and in what order. Each topic lives i
 | This brief | Goals, principles, scope, technical decisions, platform notes and calculation rules, roadmap, quality bar, releases and open questions |
 | [Design spec](design/README.md) | Look and behavior: tokens, components, screens, copy and accessibility |
 | [Decision records](decisions/) | The context and consequences of the technical decisions (ADRs) |
-| [`CLAUDE.md`](../CLAUDE.md) | Commands and working rules for Claude Code |
+| [`CLAUDE.md`](../CLAUDE.md) and [`.claude/`](../.claude/) | Commands, working rules, skills and shared permissions for Claude Code |
+| [`REVIEW.md`](../REVIEW.md) | What code review treats as important |
+| [`CONTRIBUTING.md`](../CONTRIBUTING.md) | How issues, branches and pull requests work, and who can contribute code |
 
 ## 1. Summary
 
@@ -30,7 +32,7 @@ The bet: usage numbers and habits work better on the screen you see every time y
 | Topic | Decision |
 |---|---|
 | Name | Tengwar Minimal. Application ID and Kotlin package: `io.github.ivandietta.tengwarminimal`. |
-| Openness | Public GitHub repository from the first commit. License: GPL-3.0. |
+| Openness | Public GitHub repository from the first commit. License: GPL-3.0. Code from outside contributors needs a contributor license agreement first ([CONTRIBUTING.md](../CONTRIBUTING.md)). |
 | Distribution | APK on GitHub Releases. |
 | Tooling | Android Studio and Claude Code, both running locally. |
 
@@ -124,7 +126,7 @@ The ADRs in `docs/decisions/` hold the context and consequences. A decision with
 
 | Milestone | Release | Reference effort |
 |---|---|---|
-| M0 Foundation | none | a few days |
+| M0 Foundation | none | 1 to 2 weeks |
 | M1 Launcher core and module system | v0.1.0 | 5 to 6 weeks |
 | M2 Screen time module | v0.2.0 | about 3 weeks |
 | M3 Habits module | v0.3.0 | 4 to 5 weeks |
@@ -136,15 +138,19 @@ The figures assume about 10 hours a week from someone who already programs. Re-e
 ### M0 Foundation
 
 - Project generated from Android Studio's Compose template; builds from a clean clone.
-- Public GitHub repository with `LICENSE`, `README.md`, `CLAUDE.md`, this brief, the design spec, and a `.gitignore` that covers keystores and `local.properties`.
-- CI on every pull request: build, unit tests, Android Lint and ktlint.
-- A check that fails when the merged manifest of any variant requests `android.permission.INTERNET`.
-- The ADR template and ADR-0001.
+- Public GitHub repository with `LICENSE`, `README.md`, `CONTRIBUTING.md`, this brief, the design spec, and a `.gitignore` that covers keystores and `local.properties`.
+- CI on every pull request: build, unit tests, Android Lint, ktlint, a license allowlist for dependencies, and a check that fails when the merged manifest of any variant requests a permission outside an allowlist. `INTERNET` and `QUERY_ALL_PACKAGES` are never allowed.
+- A check that fails when a module depends on another module.
+- A ruleset on `main` that requires the CI check and a conventional pull request title, and Dependabot for the pinned GitHub Actions and the Gradle version catalog.
+- The ADR template, ADR-0001, and ADR-0002 on build logic and quality gates.
 - App baseline: minimum SDK 29, the final package name and an empty Home screen.
 - Multi-module structure: `build-logic` and `:core:designsystem`. The other Gradle modules are created by the milestone that gives them content.
-- Shared Claude Code permissions in `.claude/settings.json` for the Gradle and adb commands used daily.
+- The Claude Code setup in section 9: `CLAUDE.md`, rules per folder, skills, shared permissions, `REVIEW.md` and the pull request template.
+- The first entry of `docs/ai-workflow.md`.
 
-**Done when:** CI is green on `main`, and the app installs and shows an empty home screen.
+Each item still open is an issue in the M0 milestone on GitHub, with one pull request each.
+
+**Done when:** CI is green on `main` with every required check, the app installs and shows an empty home screen, and the Claude Code setup is on `main`.
 
 ### M1 Launcher core and module system → v0.1.0
 
@@ -195,8 +201,8 @@ The figures assume about 10 hours a week from someone who already programs. Re-e
 ## 8. Quality bar
 
 - **Tests where the logic is.** Usage aggregation, habit math and date handling have unit tests in the same pull request as the code. Each module's database has DAO and migration tests. Each module has at least one Compose UI test for its main flow.
-- **CI is the gate.** Nothing merges with a red build. A ruleset on `main` enforces it for everyone: changes arrive only through pull requests whose CI check is green and up to date with `main`. The ruleset names the CI job, so renaming the job in `ci.yml` means updating the ruleset.
-- **Small changes.** One slice of a milestone per branch and pull request, reviewable in one sitting, with a description that states what changed, why, and how it was verified.
+- **CI is the gate.** Nothing merges with a red build. A ruleset on `main` enforces it for everyone: changes arrive only through squash-merged pull requests whose CI check is green and up to date with `main`, so the history stays linear. The ruleset names the CI job, so renaming the job in `ci.yml` means updating the ruleset.
+- **Small changes.** One slice of a milestone per issue, branch and pull request, reviewable in one sitting. The description follows the pull request template: what changed, why, and how it was verified. The title follows Conventional Commits, because squash merging makes it the commit on `main`.
 - **Manual checks are written down.** Anything that needs a device (default home, usage access, package events, gestures) has steps in `docs/manual-tests.md`.
 - **Permissions are reviewed at each release.** Read the merged manifest's permission list before tagging; libraries can add entries.
 - **Accessibility is not a final pass only.** New screens ship with content descriptions and survive the largest font scale.
@@ -205,22 +211,26 @@ The figures assume about 10 hours a week from someone who already programs. Re-e
 
 **Loop for each slice of work**
 
-1. Start a fresh session. Name the milestone and point to its acceptance criteria in section 7.
-2. Plan first. Claude explores and proposes; the maintainer edits the plan until it is what they would do.
-3. Implement on a branch, with tests in the same change.
-4. Run the checks listed in `CLAUDE.md` and show the output.
-5. Review twice: `/code-review` for a reviewer that did not see the conversation, then the maintainer reads the whole diff and tries the build on a device.
-6. Merge through a pull request with CI green.
+1. Each slice is an issue in its milestone, with acceptance criteria.
+2. In a fresh session, the maintainer runs `/slice <issue>`. Claude reads the issue and this brief, explores the code, and proposes a plan with each open decision as a multiple-choice question. The maintainer edits the plan until it is what they would do.
+3. Claude creates the branch, implements with tests in the same change, and runs `/check`.
+4. The maintainer runs `/ship`: Claude pushes, opens the pull request and reviews it with `/code-review`, a reviewer that did not see the conversation, following `REVIEW.md`. It then watches CI and fixes what fails.
+5. The maintainer reads the whole diff, tries the build on a device when the change needs it, and squash-merges.
 
-**Ownership.** The maintainer decides scope and approves plans. Suggested practice: in each milestone, the maintainer writes one small pure piece by hand (a function and its tests) and asks Claude to review it, instead of the other way around.
+**Ownership.** The maintainer decides scope, approves plans and merges. Suggested practice: in each milestone, the maintainer writes one small pure piece by hand (a function and its tests) and asks Claude to review it, instead of the other way around.
 
-**Claude Code setup**
+**Claude Code setup.** Shared configuration lives in the repository and is reviewed like code; personal configuration stays out. A rule that must always hold is enforced by CI, the ruleset on `main` or a permission rule, not only written down.
 
-- `CLAUDE.md` stays under 200 lines and is pruned as the code starts answering the questions itself. It points to the brief and the design spec by path instead of importing them, so they are read when needed and not loaded in every session.
-- `.claude/settings.json`: shared permissions. Add hooks only for rules that can have no exceptions.
-- `.claude/skills/`: procedures worth repeating, such as a release checklist, once they stabilise.
-- `CLAUDE.local.md`: personal preferences. Git-ignored.
-- `docs/ai-workflow.md`: a running log per milestone of what was delegated, what Claude got wrong and how it was caught, and what the maintainer decided. This is the raw material for section 11.
+| File | Holds |
+|---|---|
+| `CLAUDE.md` | Commands, global rules and the workflow, loaded in every session. It stays under 200 lines, is pruned as the code starts answering the questions itself, and points to the brief and the design spec by path instead of importing them. |
+| `.claude/rules/` | Rules for Kotlin code, Gradle modules, docs and GitHub configuration, each loaded only when Claude works on the files it covers. |
+| `.claude/skills/` | `/slice`, `/check` and `/adr`. A procedure becomes a skill once it is stable. |
+| `.claude/settings.json` | Shared permissions. The daily Gradle tasks and read-only `git` and `gh` commands are allowed; force pushes, merges and `gh api` calls that write ask first; reading or editing `local.properties`, `keystore.properties` and keystores, creating tags and creating releases are denied. Hooks only for rules that can have no exceptions. |
+| `REVIEW.md` | What code review treats as Important, what it skips, and the cap on nits. It is read from `main`, so a change to it applies from the next pull request on. |
+| `CLAUDE.local.md`, `.claude/settings.local.json` | Personal preferences. Git-ignored. |
+
+`docs/ai-workflow.md` is a running log per milestone of what was delegated, what Claude got wrong and how it was caught, and what the maintainer decided. It is the raw material for section 11.
 
 ## 10. Releases and distribution
 
@@ -266,6 +276,8 @@ Only what is still undecided. When a question is closed, move the answer to the 
 | How an amount is entered from Home; whether the period in progress counts toward the rate; how an amount habit shows met versus partial without relying on color alone | M3 | — |
 | Dependabot for the GitHub Actions pinned in `ci.yml` (updated by hand until then), and whether it also covers the Gradle version catalog | M5 | Yes for Actions, with a monthly schedule. |
 | Developer verification account type | Before v1.0.0 | Limited distribution while testing; decide on full distribution for the public release. |
+| How the app is offered on Google Play: free, paid, or with paid modules. In-app purchases need Google's Play Billing Library, which is not open source (section 5); a paid app needs no library | Before a Google Play listing | — |
+| Whether the name works for a store listing: "Tengwar" is the name of the script Tolkien invented, so check for trademark conflicts first | Before a Google Play listing | — |
 | Language of the LinkedIn posts: Spanish, English or both | First post | Maintainer's call. |
 
 ## 13. Risks
@@ -283,6 +295,6 @@ Only what is still undecided. When a question is closed, move the answer to the 
 
 ## 14. References
 
-- Claude Code: [best practices](https://code.claude.com/docs/en/best-practices), [how Claude remembers your project](https://code.claude.com/docs/en/memory), [desktop quickstart](https://code.claude.com/docs/en/desktop-quickstart)
+- Claude Code: [best practices](https://code.claude.com/docs/en/best-practices), [how Claude remembers your project](https://code.claude.com/docs/en/memory), [desktop quickstart](https://code.claude.com/docs/en/desktop-quickstart), [skills](https://code.claude.com/docs/en/skills), [permissions](https://code.claude.com/docs/en/permissions)
 - Android: [app modularization](https://developer.android.com/topic/modularization), [package visibility](https://developer.android.com/training/package-visibility/declaring), [UsageStatsManager](https://developer.android.com/reference/android/app/usage/UsageStatsManager), [UsageEvents.Event](https://developer.android.com/reference/android/app/usage/UsageEvents.Event), [RoleManager](https://developer.android.com/reference/android/app/role/RoleManager)
 - Distribution: [Android developer verification](https://support.google.com/android-developer-console/answer/16561738), [verification guides](https://developer.android.com/developer-verification/guides)
