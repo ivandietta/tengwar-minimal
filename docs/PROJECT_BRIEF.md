@@ -86,6 +86,7 @@ The ADRs in `docs/decisions/` hold the context and consequences. A decision with
 | Platform access | Behind small interfaces: installed apps (`LauncherApps`), usage events (`UsageStatsManager`), clock and time zone | Keeps aggregation and date logic testable on the JVM. |
 | App visibility | `<queries>` with a `MAIN`/`LAUNCHER` intent; no `QUERY_ALL_PACKAGES` | The least package visibility that lists every launchable app. |
 | Dependencies | Open-source only, in the Gradle version catalog. No Google Play services, analytics, crash reporting or ads SDKs | Follows from principle 1 and keeps F-Droid possible. |
+| Dependency updates | Dependabot, monthly, one pull request per ecosystem: the GitHub Actions pinned in the workflows, and the Gradle version catalog and wrapper. Its titles start with `ci(deps)` or `build(deps)`, so they pass the "PR title" check | Pinned versions stay current without edits by hand, and each update goes through CI and review like any other change. |
 | Static analysis | Android Lint with warnings as errors, except the "newer version available" checks, and ktlint | detekt's stable line lags behind current Kotlin; revisit it when detekt 2.0 is stable. |
 | Build | Gradle Kotlin DSL, a version catalog, and convention plugins in `build-logic` | Versions come from current stable releases. |
 
@@ -201,8 +202,8 @@ Each item still open is an issue in the M0 milestone on GitHub, with one pull re
 ## 8. Quality bar
 
 - **Tests where the logic is.** Usage aggregation, habit math and date handling have unit tests in the same pull request as the code. Each module's database has DAO and migration tests. Each module has at least one Compose UI test for its main flow.
-- **CI is the gate.** Nothing merges with a red build. A ruleset on `main` enforces it for everyone: changes arrive only through squash-merged pull requests whose CI check is green and up to date with `main`, so the history stays linear. The ruleset names the CI job, so renaming the job in `ci.yml` means updating the ruleset.
-- **Small changes.** One slice of a milestone per issue, branch and pull request, reviewable in one sitting. The description follows the pull request template: what changed, why, and how it was verified. The title follows Conventional Commits, because squash merging makes it the commit on `main`.
+- **CI is the gate.** Nothing merges with a red build. A ruleset on `main` enforces it for everyone: changes arrive only through squash-merged pull requests whose required checks, "Build, test and check" and "PR title", are green and up to date with `main`, so the history stays linear. The ruleset names these jobs, so renaming one in `.github/workflows` means updating the ruleset.
+- **Small changes.** One slice of a milestone per issue, branch and pull request, reviewable in one sitting. The description follows the pull request template: what changed, why, and how it was verified. The title follows Conventional Commits, because squash merging makes it the commit on `main`; the "PR title" check fails when it does not.
 - **Manual checks are written down.** Anything that needs a device (default home, usage access, package events, gestures) has steps in `docs/manual-tests.md`.
 - **Permissions are reviewed at each release.** Read the merged manifest's permission list before tagging; libraries can add entries.
 - **Accessibility is not a final pass only.** New screens ship with content descriptions and survive the largest font scale.
@@ -277,7 +278,6 @@ Only what is still undecided. When a question is closed, move the answer to the 
 | Design tokens still missing (subtle fill, divider, grouped-list surface, disabled text) and type styles for the 40, 120, 32, 20 and 12 sp text, including a light weight | Before the M2 to M4 screens | — |
 | Does this launcher's own foreground time count as screen time? | M2 | No: report time spent in other apps. |
 | How an amount is entered from Home; whether the period in progress counts toward the rate; how an amount habit shows met versus partial without relying on color alone | M3 | — |
-| Dependabot for the GitHub Actions pinned in `ci.yml` (updated by hand until then), and whether it also covers the Gradle version catalog | M5 | Yes for Actions, with a monthly schedule. |
 | Developer verification account type | Before v1.0.0 | Limited distribution while testing; decide on full distribution for the public release. |
 | How the app is offered on Google Play: free, paid, or with paid modules. In-app purchases need Google's Play Billing Library, which is not open source (section 5); a paid app needs no library | Before a Google Play listing | — |
 | Whether the name works for a store listing: "Tengwar" is the name of the script Tolkien invented, so check for trademark conflicts first | Before a Google Play listing | — |

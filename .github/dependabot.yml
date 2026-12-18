@@ -1,0 +1,26 @@
+# Dependabot opens one pull request a month per ecosystem (brief, section 5).
+# The prefixes make its titles Conventional Commits, so they pass the PR title check.
+version: 2
+updates:
+  # The actions pinned to a commit in .github/workflows. Dependabot updates the
+  # commit SHA and the release comment beside it.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    commit-message:
+      prefix: "ci(deps)"
+    groups:
+      github-actions:
+        patterns: ["*"]
+
+  # The version catalog in gradle/libs.versions.toml and the Gradle wrapper.
+  - package-ecosystem: "gradle"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    commit-message:
+      prefix: "build(deps)"
+    groups:
+      gradle:
+        patterns: ["*"]

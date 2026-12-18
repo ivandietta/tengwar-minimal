@@ -1,0 +1,93 @@
+# Pull requests are squash-merged, so the title becomes the commit on main and has to
+# follow Conventional Commits (brief, section 8). The ruleset on main requires this job
+# by name: renaming it blocks every merge until the ruleset is updated.
+name: PR title
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+# The job reads only the event payload: no checkout and no token.
+permissions: {}
+
+# A newer edit of the title cancels the check of the older one.
+concurrency:
+  group: pr-title-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  title:
+    name: PR title
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    env:
+      # The only copy of the pattern: the first step tests it and the second applies it.
+      PATTERN: '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9-]+\))?!?: [^ ].*$'
+      # Byte-wise matching, so [a-z] means ASCII lowercase in any runner locale.
+      LC_ALL: C
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # A pull_request run uses the workflow from the pull request itself, so a change to
+      # the pattern is tested on the pull request that makes it.
+      - name: Test the title pattern
+        run: |
+          cases=0
+          failures=0
+          expect() {
+            local want=$1 title=$2 got=fail
+            if [[ $title =~ $PATTERN ]]; then got=pass; fi
+            cases=$((cases + 1))
+            if [[ $got != "$want" ]]; then
+              echo "::error title=PR title pattern::\"$title\" should $want, but it would $got."
+              failures=$((failures + 1))
+            fi
+          }
+
+          expect pass 'feat: show pinned apps'
+          expect pass 'fix(home): keep the clock in sync'
+          expect pass 'feat!: drop the old settings screen'
+          expect pass 'refactor(core)!: rename the module API'
+          expect pass 'docs(core-designsystem): explain the tokens'
+          expect pass 'test(m2): cover the 24:00 edge'
+          expect pass 'revert: feat(home): show pinned apps'
+          expect pass 'chore: ünïcode in the description is fine'
+          # The titles Dependabot writes with the prefixes in dependabot.yml.
+          expect pass 'ci(deps): bump the github-actions group with 2 updates'
+          expect pass 'build(deps): bump the gradle group across 1 directory with 3 updates'
+
+          expect fail ''
+          expect fail 'Feat: capitalized type'
+          expect fail 'FEAT: uppercase type'
+          expect fail 'feature: unknown type'
+          expect fail 'wip: unknown type'
+          expect fail 'feat:no space'
+          expect fail 'feat no colon'
+          expect fail 'feat: '
+          expect fail 'feat:  two spaces'
+          expect fail ' feat: leading space'
+          expect fail 'feat(): empty scope'
+          expect fail 'feat(Home): uppercase scope'
+          expect fail 'feat(home ui): space in the scope'
+          expect fail 'feat(hóme): non-ASCII scope'
+          expect fail 'feat(home) : space before the colon'
+          expect fail 'feat!(home): mark before the scope'
+          expect fail 'feat(home)!!: two marks'
+          expect fail 'Revert "feat(home): show pinned apps"'
+          expect fail 'M0/pr checks'
+
+          if ((failures > 0)); then exit 1; fi
+          echo "The pattern gives the expected result for all $cases titles."
+
+      - name: Check that the title is a Conventional Commit
+        env:
+          # The title is untrusted text: it reaches the script only through the environment.
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if [[ $TITLE =~ $PATTERN ]]; then
+            echo "The title is a Conventional Commit."
+          else
+            echo "::error title=PR title::Write the title as 'type(scope)!: description', such as 'feat(home): show pinned apps'. The type is one of feat, fix, docs, style, refactor, perf, test, build, ci, chore or revert. The scope (lowercase letters, digits and hyphens) and the ! are optional."
+            exit 1
+          fi
