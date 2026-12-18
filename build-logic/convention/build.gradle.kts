@@ -4,9 +4,10 @@ plugins {
 
 kotlin {
     compilerOptions {
-        // Warnings fail the build here too: a deprecated Gradle, AGP or Kotlin API is fixed in
-        // the pull request that brings it (ADR-0002).
+        // Warnings fail the build here too, the extra checks included: a deprecated Gradle, AGP
+        // or Kotlin API is fixed in the pull request that brings it (ADR-0002).
         allWarningsAsErrors = true
+        extraWarnings = true
     }
 }
 

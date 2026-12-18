@@ -24,7 +24,7 @@ The settings that every Android module shares (SDK levels, Java version, test ru
 
 **Java 11.** Java and Kotlin compile for Java 11. AGP's built-in Kotlin takes Kotlin's JVM target from `compileOptions`, so one value sets both.
 
-**Warnings fail the build.** Kotlin compiler warnings are errors in every module and source set, tests included, and in `build-logic` itself. Android Lint treats warnings as errors too, except the checks that only report a newer version of a dependency, of Gradle or of AGP (`AndroidGradlePluginVersion`, `GradleDependency` and `NewerVersionAvailable`): Dependabot proposes those updates.
+**Warnings fail the build.** Kotlin compiler warnings are errors in every module and source set, tests included, and in `build-logic` itself. The compiler's extra checks are on (`extraWarnings`), so the warnings that K2 leaves out by default, such as an unused variable or a `var` that could be a `val`, fail the build as well. Android Lint treats warnings as errors too, except the checks that only report a newer version of a dependency, of Gradle or of AGP (`AndroidGradlePluginVersion`, `GradleDependency` and `NewerVersionAvailable`): Dependabot proposes those updates.
 
 **Dependency updates.** Dependabot opens one pull request a month per ecosystem: the GitHub Actions pinned in the workflows, and the Gradle version catalog and wrapper. Its titles start with `ci(deps)` or `build(deps)`, so they pass the "PR title" check. The configuration is in `.github/dependabot.yml`.
 

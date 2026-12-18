@@ -39,8 +39,10 @@ internal fun Project.configureAndroidModule() {
         lint.failOnWarnings()
     }
     extensions.configure<KotlinAndroidExtension> {
-        // Compiler warnings fail the build, in every source set, tests included.
+        // Compiler warnings fail the build, in every source set, tests included. The extra checks
+        // add the warnings that K2 leaves out by default, such as an unused variable.
         compilerOptions.allWarningsAsErrors.set(true)
+        compilerOptions.extraWarnings.set(true)
     }
 }
 
