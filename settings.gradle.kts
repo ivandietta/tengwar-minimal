@@ -26,4 +26,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "TengwarMinimal"
 include(":app")
-include(":core:designsystem")
+include(":core:design-system")

@@ -145,7 +145,7 @@ The figures assume about 10 hours a week from someone who already programs. Re-e
 - A ruleset on `main` that requires the CI check and a conventional pull request title, and Dependabot for the pinned GitHub Actions and the Gradle version catalog.
 - The ADR template, ADR-0001, and ADR-0002 on build logic and quality gates.
 - App baseline: minimum SDK 29, the final package name and an empty Home screen.
-- Multi-module structure: `build-logic` and `:core:designsystem`. The other Gradle modules are created by the milestone that gives them content.
+- Multi-module structure: `build-logic` and `:core:design-system`. The other Gradle modules are created by the milestone that gives them content.
 - The Claude Code setup in section 9: `CLAUDE.md`, rules per folder, skills, shared permissions, `REVIEW.md` and the pull request template.
 - The first entry of `docs/ai-workflow.md`.
 

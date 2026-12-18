@@ -6,6 +6,7 @@ plugins {
 }
 
 android {
+    // A Kotlin package can't contain a hyphen, so the package drops the one in the module name.
     namespace = "io.github.ivandietta.tengwarminimal.core.designsystem"
 }
 
