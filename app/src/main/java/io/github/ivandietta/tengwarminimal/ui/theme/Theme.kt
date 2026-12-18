@@ -1,4 +1,4 @@
-package com.example.tengwarminimal.ui.theme
+package io.github.ivandietta.tengwarminimal.ui.theme
 
 import android.app.Activity
 import android.os.Build

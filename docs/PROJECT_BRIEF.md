@@ -76,7 +76,7 @@ The ADRs in `docs/decisions/` hold the context and consequences. A decision with
 | Area | Decision | Why |
 |---|---|---|
 | Language and UI | Kotlin, Jetpack Compose with Material 3, single activity | The current standard for new Android apps. |
-| SDK levels | Minimum 29 (Android 10); target and compile 37 (Android 17) | `RoleManager`, used to become the default home app, was added in API 29. Target and compile follow the latest stable release. |
+| SDK levels | Minimum 29 (Android 10); target 37 (Android 17); compile 37.1, the minor release that current Compose libraries require | `RoleManager`, used to become the default home app, was added in API 29. Target and compile follow the latest stable release. |
 | Architecture | A core plus modules the user turns on, plugged in through extension points. One Gradle module per module; modules never depend on each other. Home cards are data drawn by the core ([ADR-0001](decisions/0001-core-and-modules.md)) | New modules arrive without changing the core, and a failing module cannot take Home down. |
 | State | ViewModel and StateFlow, unidirectional data flow, coroutines and Flow | Conventional and easy to test. |
 | Dependency injection | Hilt, with multibindings for the extension points | The standard on Android. |

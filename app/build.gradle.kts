@@ -9,14 +9,14 @@ plugins {
 }
 
 android {
-    namespace = "com.example.tengwarminimal"
+    namespace = "io.github.ivandietta.tengwarminimal"
     compileSdk {
-        version = release(37)
+        version = release(37) { minorApiLevel = 1 }
     }
 
     defaultConfig {
-        applicationId = "com.example.tengwarminimal"
-        minSdk = 24
+        applicationId = "io.github.ivandietta.tengwarminimal"
+        minSdk = 29
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
@@ -38,6 +38,12 @@ android {
     }
     buildFeatures {
         compose = true
+    }
+    // Warnings fail the build (brief, section 5). The checks that only report a newer
+    // dependency version are off: Dependabot proposes those updates instead.
+    lint {
+        warningsAsErrors = true
+        disable += setOf("AndroidGradlePluginVersion", "GradleDependency", "NewerVersionAvailable")
     }
 }
 
