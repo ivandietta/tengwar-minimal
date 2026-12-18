@@ -76,7 +76,7 @@ The ADRs in `docs/decisions/` hold the context and consequences. A decision with
 | Area | Decision | Why |
 |---|---|---|
 | Language and UI | Kotlin, Jetpack Compose with Material 3, single activity | The current standard for new Android apps. |
-| SDK levels | Minimum 29 (Android 10); target 37 (Android 17); compile 37.1, the minor release that current Compose libraries require | `RoleManager`, used to become the default home app, was added in API 29. Target and compile follow the latest stable release. |
+| SDK levels | Minimum 29 (Android 10); target 37 (Android 17); compile 37.1, the minor release that current Compose libraries require ([ADR-0002](decisions/0002-build-logic-and-quality-gates.md)) | `RoleManager`, used to become the default home app, was added in API 29. Target and compile follow the latest stable release. |
 | Architecture | A core plus modules the user turns on, plugged in through extension points. One Gradle module per module; modules never depend on each other. Home cards are data drawn by the core ([ADR-0001](decisions/0001-core-and-modules.md)) | New modules arrive without changing the core, and a failing module cannot take Home down. |
 | State | ViewModel and StateFlow, unidirectional data flow, coroutines and Flow | Conventional and easy to test. |
 | Dependency injection | Hilt, with multibindings for the extension points | The standard on Android. |
@@ -86,9 +86,9 @@ The ADRs in `docs/decisions/` hold the context and consequences. A decision with
 | Platform access | Behind small interfaces: installed apps (`LauncherApps`), usage events (`UsageStatsManager`), clock and time zone | Keeps aggregation and date logic testable on the JVM. |
 | App visibility | `<queries>` with a `MAIN`/`LAUNCHER` intent; no `QUERY_ALL_PACKAGES` | The least package visibility that lists every launchable app. |
 | Dependencies | Open-source only, in the Gradle version catalog. No Google Play services, analytics, crash reporting or ads SDKs | Follows from principle 1 and keeps F-Droid possible. |
-| Dependency updates | Dependabot, monthly, one pull request per ecosystem: the GitHub Actions pinned in the workflows, and the Gradle version catalog and wrapper. Its titles start with `ci(deps)` or `build(deps)`, so they pass the "PR title" check | Pinned versions stay current without edits by hand, and each update goes through CI and review like any other change. |
-| Static analysis | Android Lint with warnings as errors, except the "newer version available" checks, and ktlint | detekt's stable line lags behind current Kotlin; revisit it when detekt 2.0 is stable. |
-| Build | Gradle Kotlin DSL, a version catalog, and convention plugins in `build-logic` | Versions come from current stable releases. |
+| Dependency updates | Dependabot, monthly, one pull request per ecosystem: the GitHub Actions pinned in the workflows, and the Gradle version catalog and wrapper. Its titles start with `ci(deps)` or `build(deps)`, so they pass the "PR title" check ([ADR-0002](decisions/0002-build-logic-and-quality-gates.md)) | Pinned versions stay current without edits by hand, and each update goes through CI and review like any other change. |
+| Static analysis | Kotlin compiler and Android Lint warnings fail the build, except Lint's "newer version available" checks; ktlint for formatting ([ADR-0002](decisions/0002-build-logic-and-quality-gates.md)) | A warning is fixed in the pull request that causes it, instead of piling up. detekt's stable line lags behind current Kotlin; revisit it when detekt 2.0 is stable. |
+| Build | Gradle Kotlin DSL, a version catalog, and convention plugins in `build-logic`. Java and Kotlin compile for Java 11 ([ADR-0002](decisions/0002-build-logic-and-quality-gates.md)) | Every module gets its shared configuration from one place. Versions come from current stable releases. |
 
 ## 6. Platform notes and calculation rules
 
