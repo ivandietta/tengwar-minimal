@@ -1,4 +1,5 @@
 import com.android.build.api.artifact.SingleArtifact
+import javax.xml.XMLConstants
 import javax.xml.parsers.DocumentBuilderFactory
 import org.w3c.dom.Element
 
@@ -87,8 +88,14 @@ abstract class NoInternetPermissionCheck : DefaultTask() {
     @TaskAction
     fun check() {
         val manifest = mergedManifest.get().asFile
-        val document = DocumentBuilderFactory.newInstance()
-            .apply { isNamespaceAware = true }
+        // The merged manifest includes the manifests of libraries. A manifest never has a
+        // DOCTYPE, so refusing one means the parser cannot resolve an external entity.
+        val document = DocumentBuilderFactory.newDefaultInstance()
+            .apply {
+                isNamespaceAware = true
+                setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true)
+                setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
+            }
             .newDocumentBuilder()
             .parse(manifest)
 
