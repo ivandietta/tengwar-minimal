@@ -6,7 +6,7 @@ Where things are:
 - `docs/project-brief.md`: scope, principles, technical decisions, platform notes, roadmap (the current milestone is in section 7), quality bar (section 8), how we work with Claude Code (section 9) and open questions (section 12). Read it before planning milestone work.
 - `docs/design/README.md`: tokens, components, screens and copy. Read it before building UI.
 - `docs/decisions/`: architecture decision records.
-- `.claude/rules/`: rules for Kotlin code, Gradle modules, docs and GitHub configuration, each loaded when you work on the files it covers.
+- `.claude/rules/`: the naming rule, loaded in every session, and rules for Kotlin code, Gradle modules, docs and GitHub configuration, each loaded when you work on the files it covers.
 - `REVIEW.md`: what code review treats as important in this project.
 
 ## Commands
