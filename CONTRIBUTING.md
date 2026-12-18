@@ -1,0 +1,33 @@
+# Contributing
+
+Tengwar Minimal is a solo project for now. Issues are welcome: bug reports, ideas and questions all help. Pull requests with code from outside contributors cannot be merged yet, because they need a contributor license agreement (CLA) and the project does not have one.
+
+## How work is organized
+
+- **Milestones and issues.** The roadmap is in [section 7 of the brief](docs/PROJECT_BRIEF.md#7-roadmap). Each milestone is a GitHub milestone, and each slice of it is an issue with acceptance criteria.
+- **One slice per branch and pull request.** Branches are named after their milestone, such as `m1/app-list`.
+- **Pull request titles follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/)**, such as `feat(home): show pinned apps`. Pull requests are squash-merged, so the title becomes the commit on `main`.
+- **`main` is protected.** Changes arrive only through pull requests whose CI check is green and up to date with `main`, and the history stays linear.
+- **Descriptions follow the [pull request template](.github/pull_request_template.md):** what changed, why, how it was verified, and the issue it closes.
+
+## Build and check
+
+See [Build from source](README.md#build-from-source) for what you need. Before opening a pull request, run the same checks as CI:
+
+```bash
+./gradlew assembleDebug testDebugUnitTest lintDebug checkNoInternetPermission
+```
+
+On Windows, use `.\gradlew.bat` in place of `./gradlew`.
+
+## Stacked branches
+
+When a branch builds on another one that has not merged yet, rebase it after the first pull request is squash-merged:
+
+```bash
+git fetch origin
+git rebase --onto origin/main <first-branch> <second-branch>
+git push --force-with-lease
+```
+
+Squash merging turns the first branch's commits into a single new one, so a plain rebase would try to apply them again.
