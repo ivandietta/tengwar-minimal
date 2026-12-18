@@ -10,7 +10,7 @@ disable-model-invocation: true
 If no issue number was given, ask for one.
 
 1. **Read the issue.** Run `gh issue view $ARGUMENTS --comments`. If it has no milestone or no acceptance criteria, stop and say so.
-2. **Read the context.** The issue's milestone in section 7 of `docs/PROJECT_BRIEF.md`, the quality bar in section 8, and any open question in section 12 that the slice depends on. Read `docs/design/README.md` if the slice touches UI, and the ADRs for the areas it touches.
+2. **Read the context.** The issue's milestone in section 7 of `docs/project-brief.md`, the quality bar in section 8, and any open question in section 12 that the slice depends on. Read `docs/design/README.md` if the slice touches UI, and the ADRs for the areas it touches.
 3. **Explore** the code the slice will change. Do not edit anything yet.
 4. **Propose a plan:**
    - what changes in each file, and why;

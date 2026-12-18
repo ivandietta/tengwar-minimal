@@ -20,7 +20,7 @@ On Windows, run `.\gradlew.bat assembleDebug` instead.
 
 ## Documentation
 
-- [Project brief](docs/PROJECT_BRIEF.md): scope, principles, decisions and roadmap.
+- [Project brief](docs/project-brief.md): scope, principles, decisions and roadmap.
 - [Design spec](docs/design/README.md): tokens, components and screens.
 - [Architecture decisions](docs/decisions/): the context and consequences of the technical decisions.
 - [Contributing](CONTRIBUTING.md): how issues, branches and pull requests work.
@@ -37,7 +37,7 @@ The setup is part of the repository:
 - [`.claude/settings.json`](.claude/settings.json): shared permissions.
 - [`REVIEW.md`](REVIEW.md): what code review treats as important here.
 
-Rules that must always hold are not left to instructions: CI, the ruleset on `main` and permission rules enforce them. [Section 9 of the brief](docs/PROJECT_BRIEF.md#9-working-with-claude-code) describes the loop for each change.
+Rules that must always hold are not left to instructions: CI, the ruleset on `main` and permission rules enforce them. [Section 9 of the brief](docs/project-brief.md#9-working-with-claude-code) describes the loop for each change.
 
 ## License
 
