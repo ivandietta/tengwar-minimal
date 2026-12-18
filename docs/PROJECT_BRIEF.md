@@ -213,9 +213,10 @@ Each item still open is an issue in the M0 milestone on GitHub, with one pull re
 
 1. Each slice is an issue in its milestone, with acceptance criteria.
 2. In a fresh session, the maintainer runs `/slice <issue>`. Claude reads the issue and this brief, explores the code, and proposes a plan with each open decision as a multiple-choice question. The maintainer edits the plan until it is what they would do.
-3. Claude creates the branch, implements with tests in the same change, and runs `/check`.
-4. The maintainer runs `/ship`: Claude pushes, opens the pull request and reviews it with `/code-review`, a reviewer that did not see the conversation, following `REVIEW.md`. It then watches CI and fixes what fails.
-5. The maintainer reads the whole diff, tries the build on a device when the change needs it, and squash-merges.
+3. Claude creates the branch, implements with tests in the same change, runs `/check` and commits.
+4. The maintainer runs `/ship`, which reviews the change with `/code-review`, a reviewer that did not see the conversation, following `REVIEW.md`. Claude fixes the findings the maintainer picks. On this public repository `/ship` only reviews; it does not push.
+5. When the maintainer asks, Claude pushes the branch and opens the pull request, and fixes CI if it fails.
+6. The maintainer reads the whole diff, tries the build on a device when the change needs it, and squash-merges.
 
 **Ownership.** The maintainer decides scope, approves plans and merges. Suggested practice: in each milestone, the maintainer writes one small pure piece by hand (a function and its tests) and asks Claude to review it, instead of the other way around.
 
@@ -226,9 +227,11 @@ Each item still open is an issue in the M0 milestone on GitHub, with one pull re
 | `CLAUDE.md` | Commands, global rules and the workflow, loaded in every session. It stays under 200 lines, is pruned as the code starts answering the questions itself, and points to the brief and the design spec by path instead of importing them. |
 | `.claude/rules/` | Rules for Kotlin code, Gradle modules, docs and GitHub configuration, each loaded only when Claude works on the files it covers. |
 | `.claude/skills/` | `/slice`, `/check` and `/adr`. A procedure becomes a skill once it is stable. |
-| `.claude/settings.json` | Shared permissions. The daily Gradle tasks and read-only `git` and `gh` commands are allowed; force pushes, merges and `gh api` calls that write ask first; reading or editing `local.properties`, `keystore.properties` and keystores, creating tags and creating releases are denied. Hooks only for rules that can have no exceptions. |
+| `.claude/settings.json` | Shared permissions. Allowed without asking: the Gradle commands in `CLAUDE.md` and `/check`, exactly as written, `git status`, and read-only `gh` commands; other read-only `git` commands rely on Claude Code's built-in read-only set. Always ask: force pushes, tag pushes, merges and `gh api` calls that write. Refused: Claude's file tools on `local.properties`, `keystore.properties` and keystores, `git tag` and `gh release create`. Hooks only for rules that can have no exceptions. |
 | `REVIEW.md` | What code review treats as Important, what it skips, and the cap on nits. It is read from `main`, so a change to it applies from the next pull request on. |
 | `CLAUDE.local.md`, `.claude/settings.local.json` | Personal preferences. Git-ignored. |
+
+Permission rules are guardrails, not a sandbox. A shell command can still reach a file that the file tools cannot, and an allowed Gradle command runs whatever the build scripts contain, so a change to a build file gets the same review as code.
 
 `docs/ai-workflow.md` is a running log per milestone of what was delegated, what Claude got wrong and how it was caught, and what the maintainer decided. It is the raw material for section 11.
 
