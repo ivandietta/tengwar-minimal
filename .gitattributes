@@ -3,7 +3,10 @@
 
 # Scripts keep the line endings their shell expects, on every platform.
 gradlew text eol=lf
-*.bat text eol=crlf
+# Batch files are stored as written, with CRLF, and never converted. Gradle
+# writes gradlew.bat with CRLF, and Dependabot commits it without applying
+# this file (dependabot/dependabot-core#10193).
+*.bat -text
 
 # Binary files
 *.jar binary
