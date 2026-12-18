@@ -195,7 +195,7 @@ The figures assume about 10 hours a week from someone who already programs. Re-e
 ## 8. Quality bar
 
 - **Tests where the logic is.** Usage aggregation, habit math and date handling have unit tests in the same pull request as the code. Each module's database has DAO and migration tests. Each module has at least one Compose UI test for its main flow.
-- **CI is the gate.** Nothing merges with a red build.
+- **CI is the gate.** Nothing merges with a red build. A ruleset on `main` enforces it for everyone: changes arrive only through pull requests whose CI check is green and up to date with `main`. The ruleset names the CI job, so renaming the job in `ci.yml` means updating the ruleset.
 - **Small changes.** One slice of a milestone per branch and pull request, reviewable in one sitting, with a description that states what changed, why, and how it was verified.
 - **Manual checks are written down.** Anything that needs a device (default home, usage access, package events, gestures) has steps in `docs/manual-tests.md`.
 - **Permissions are reviewed at each release.** Read the merged manifest's permission list before tagging; libraries can add entries.
@@ -264,6 +264,7 @@ Only what is still undecided. When a question is closed, move the answer to the 
 | Design tokens still missing (subtle fill, divider, grouped-list surface, disabled text) and type styles for the 40, 120, 32, 20 and 12 sp text, including a light weight | Before the M2 to M4 screens | — |
 | Does this launcher's own foreground time count as screen time? | M2 | No: report time spent in other apps. |
 | How an amount is entered from Home; whether the period in progress counts toward the rate; how an amount habit shows met versus partial without relying on color alone | M3 | — |
+| Dependabot for the GitHub Actions pinned in `ci.yml` (updated by hand until then), and whether it also covers the Gradle version catalog | M5 | Yes for Actions, with a monthly schedule. |
 | Developer verification account type | Before v1.0.0 | Limited distribution while testing; decide on full distribution for the public release. |
 | Language of the LinkedIn posts: Spanish, English or both | First post | Maintainer's call. |
 
