@@ -1,6 +1,6 @@
 # 0001. Core and modules
 
-Last changed: 2026-12-03
+Last changed: 2026-12-18
 
 ## Context
 
@@ -15,7 +15,7 @@ Tengwar Minimal ships three features in v1 (screen time, habits and a pause befo
 | Module | Contents |
 |---|---|
 | `:app` | The core screens and the composition root |
-| `:core:designsystem` | Tokens, type and shared components |
+| `:core:design-system` | Tokens, type and shared components |
 | `:core:model` | Types shared across modules |
 | `:core:platform` | Wrappers for `LauncherApps`, the clock and the time zone |
 | `:core:modules-api` | The extension points |

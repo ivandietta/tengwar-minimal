@@ -1,4 +1,6 @@
 pluginManagement {
+    // The convention plugins that configure every module (ADR-0002).
+    includeBuild("build-logic")
     repositories {
         google {
             content {
@@ -24,3 +26,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "tengwar-minimal"
 include(":app")
+include(":core:design-system")
