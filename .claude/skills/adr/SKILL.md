@@ -11,7 +11,7 @@ An ADR records a decision the maintainer has already made. If the decision is no
 
 1. Take the next number after the highest one in `docs/decisions/`, with four digits.
 2. Copy `docs/decisions/0000-template.md` to `docs/decisions/<number>-<short-kebab-case-title>.md` and fill it in: the context, the decision stated as current fact, and its consequences. Set "Last changed" to today's date.
-3. Link it from the row of section 5 of `docs/PROJECT_BRIEF.md` that it covers, the way ADR-0001 is linked. If no row fits, propose a new one.
+3. Link it from the row of section 5 of `docs/project-brief.md` that it covers, the way ADR-0001 is linked. If no row fits, propose a new one.
 4. If it replaces an earlier decision, edit that ADR or row instead of leaving both (see `.claude/rules/docs.md`).
 
 Show the ADR and the brief change, and wait for the maintainer to read them before committing.

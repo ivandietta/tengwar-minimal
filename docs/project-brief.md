@@ -226,7 +226,7 @@ Each item still open is an issue in the M0 milestone on GitHub, with one pull re
 | File | Holds |
 |---|---|
 | `CLAUDE.md` | Commands, global rules and the workflow, loaded in every session. It stays under 200 lines, is pruned as the code starts answering the questions itself, and points to the brief and the design spec by path instead of importing them. |
-| `.claude/rules/` | Rules for Kotlin code, Gradle modules, docs and GitHub configuration, each loaded only when Claude works on the files it covers. |
+| `.claude/rules/` | The naming rule, loaded in every session, and rules for Kotlin code, Gradle modules, docs and GitHub configuration, each loaded only when Claude works on the files it covers. |
 | `.claude/skills/` | `/slice`, `/check` and `/adr`. A procedure becomes a skill once it is stable. |
 | `.claude/settings.json` | Shared permissions. Allowed without asking: the Gradle commands in `CLAUDE.md` and `/check`, exactly as written, `git status`, and read-only `gh` commands; other read-only `git` commands rely on Claude Code's built-in read-only set. Always ask: force pushes, tag pushes, merges and `gh api` calls that write. Refused: Claude's file tools on `local.properties`, `keystore.properties` and keystores, `git tag` and `gh release create`. Hooks only for rules that can have no exceptions. |
 | `REVIEW.md` | What code review treats as Important, what it skips, and the cap on nits. It is read from `main`, so a change to it applies from the next pull request on. |

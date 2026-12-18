@@ -1,6 +1,6 @@
 # Design spec
 
-How Tengwar Minimal looks and behaves: tokens, components, screens, copy and accessibility. Scope, technical decisions and calculation rules are in [the brief](../PROJECT_BRIEF.md). Tokens and styles not listed here are undecided; they are tracked in section 12 of the brief.
+How Tengwar Minimal looks and behaves: tokens, components, screens, copy and accessibility. Scope, technical decisions and calculation rules are in [the brief](../project-brief.md). Tokens and styles not listed here are undecided; they are tracked in section 12 of the brief.
 
 ## How to use this file
 

@@ -49,7 +49,7 @@ jobs:
           expect pass 'fix(home): keep the clock in sync'
           expect pass 'feat!: drop the old settings screen'
           expect pass 'refactor(core)!: rename the module API'
-          expect pass 'docs(core-designsystem): explain the tokens'
+          expect pass 'docs(core-design-system): explain the tokens'
           expect pass 'test(m2): cover the 24:00 edge'
           expect pass 'revert: feat(home): show pinned apps'
           expect pass 'chore: ünïcode in the description is fine'

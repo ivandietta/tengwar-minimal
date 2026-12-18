@@ -3,10 +3,10 @@
 Tengwar Minimal: a minimalist Android launcher made of a small core plus modules the user turns on (screen time, habits, a pause before opening apps). Solo, open-source project.
 
 Where things are:
-- `docs/PROJECT_BRIEF.md`: scope, principles, technical decisions, platform notes, roadmap (the current milestone is in section 7), quality bar (section 8), how we work with Claude Code (section 9) and open questions (section 12). Read it before planning milestone work.
+- `docs/project-brief.md`: scope, principles, technical decisions, platform notes, roadmap (the current milestone is in section 7), quality bar (section 8), how we work with Claude Code (section 9) and open questions (section 12). Read it before planning milestone work.
 - `docs/design/README.md`: tokens, components, screens and copy. Read it before building UI.
 - `docs/decisions/`: architecture decision records.
-- `.claude/rules/`: rules for Kotlin code, Gradle modules, docs and GitHub configuration, each loaded when you work on the files it covers.
+- `.claude/rules/`: the naming rule, loaded in every session, and rules for Kotlin code, Gradle modules, docs and GitHub configuration, each loaded when you work on the files it covers.
 - `REVIEW.md`: what code review treats as important in this project.
 
 ## Commands
