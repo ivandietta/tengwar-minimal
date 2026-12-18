@@ -1,0 +1,34 @@
+# Review guide
+
+What code review, by `/code-review` or by a person, should flag in this repository. The rules themselves live in `CLAUDE.md`, `.claude/rules/`, the brief and the ADRs; this guide says which breaks matter most.
+
+## Important
+
+Report these as Important, however small the change:
+
+- **Network.** Anything that adds `android.permission.INTERNET`, a library that needs the network, or analytics, crash reporting, ads or Google Play services (principle 1).
+- **Access.** A permission or special access requested outside the module that needs it, requested before the user turns that module on, or a module that breaks instead of degrading without it. Any `QUERY_ALL_PACKAGES`. Any special access other than usage access without an ADR (principle 2).
+- **Module boundaries.** A `:modules:*` project that depends on another module or on `:app`, or core code that refers to a specific module (ADR-0001).
+- **Logic without tests.** New or changed logic, above all usage aggregation, habit math and date handling, with no unit test in the same change.
+- **System time in logic.** Logic that reads the system clock or the default time zone instead of an injected clock.
+- **Hardcoded user-facing text.** Text the user sees, content descriptions included, written in code instead of `strings.xml`.
+- **Accessibility.** An icon that acts without a content description, a touch target under 48 dp, or text that breaks at the largest font scale.
+- **Secrets.** Keystores, `local.properties`, tokens or credentials in the diff.
+- **Claude Code and GitHub configuration.** Any change under `.claude/` or `.github/`. These files run commands, grant permissions or decide what can merge. Say what the change allows that was not allowed before, so the maintainer reads it line by line.
+
+## Also check
+
+Report these as nits:
+
+- A decision in section 5 of the brief that changed without its ADR, or a document that still states the decision it replaced.
+- A user-visible change without a line in `CHANGELOG.md`.
+
+## Do not report
+
+- What CI already fails on: compile errors, Android Lint findings and the no-network manifest check.
+- Style that is a matter of taste.
+- Missing tests for code without logic, such as previews, theme values and plain data classes.
+
+## Nits
+
+At most five per review, and only ones that make the change harder to read or break a rule in `CLAUDE.md`, `.claude/rules/` or the design spec.
