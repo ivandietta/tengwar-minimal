@@ -6,9 +6,13 @@ plugins {
 // The compiler options, the functional test setup and the plugin validation below repeat
 // build-logic/convention/build.gradle.kts: keep the two files in step.
 
-// ktlint checks this build's own code too, with the main build's version (ADR-0002).
+// ktlint checks this build's own code too, with the main build's version (ADR-0002), and its
+// settings script, which belongs to no project that applies ktlint.
 ktlint {
     version = libs.versions.ktlint
+    kotlinScriptAdditionalPaths {
+        include(fileTree(layout.settingsDirectory) { include("settings.gradle.kts") })
+    }
 }
 
 kotlin {
