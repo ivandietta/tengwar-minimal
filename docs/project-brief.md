@@ -87,7 +87,7 @@ The ADRs in `docs/decisions/` hold the context and consequences. A decision with
 | App visibility | `<queries>` with a `MAIN`/`LAUNCHER` intent; no `QUERY_ALL_PACKAGES` | The least package visibility that lists every launchable app. |
 | Dependencies | Open-source only, in the Gradle version catalog. No Google Play services, analytics, crash reporting or ads SDKs | Follows from principle 1 and keeps F-Droid possible. |
 | Dependency updates | Dependabot, monthly, one pull request per ecosystem: the GitHub Actions pinned in the workflows, and the Gradle version catalog and wrapper. Its titles start with `ci(deps)` or `build(deps)`, so they pass the "PR title" check ([ADR-0002](decisions/0002-build-logic-and-quality-gates.md)) | Pinned versions stay current without edits by hand, and each update goes through CI and review like any other change. |
-| Static analysis | Kotlin compiler warnings, extra checks included, and Android Lint warnings fail the build, except Lint's "newer version available" checks; ktlint for formatting ([ADR-0002](decisions/0002-build-logic-and-quality-gates.md)) | A warning is fixed in the pull request that causes it, instead of piling up. detekt's stable line lags behind current Kotlin; revisit it when detekt 2.0 is stable. |
+| Static analysis | Kotlin compiler warnings, extra checks included, and Android Lint warnings fail the build, except Lint's "newer version available" checks. ktlint formats and checks the Kotlin code and build scripts of every project, in the `android_studio` code style with Compose Rules, through the ktlint Gradle plugin ([ADR-0002](decisions/0002-build-logic-and-quality-gates.md)) | A warning is fixed in the pull request that causes it, instead of piling up, and style never comes up in review. detekt's stable line lags behind current Kotlin; revisit it when detekt 2.0 is stable. |
 | Build | Gradle Kotlin DSL, a version catalog, convention plugins in `build-logic`, and a settings plugin in `build-logic-settings` that applies the module boundary check to every project. Java and Kotlin compile for Java 11 ([ADR-0002](decisions/0002-build-logic-and-quality-gates.md)) | Every module gets its shared configuration from one place, and no project is left out of the boundary check. Versions come from current stable releases. |
 
 ## 6. Platform notes and calculation rules
@@ -272,7 +272,6 @@ Only what is still undecided. When a question is closed, move the answer to the 
 
 | Question | Needed by | Proposal |
 |---|---|---|
-| Which Gradle plugin runs ktlint with AGP 9's built-in Kotlin: the ktlint Gradle plugin or Spotless | M0, ktlint pull request | Decide after a short spike. |
 | Navigation library | M1 | — |
 | Bundling Inter and Material Symbols Rounded, with their license texts | M1 | Yes: both licenses allow it. |
 | Design tokens still missing (subtle fill, divider, grouped-list surface, disabled text) and type styles for the 40, 120, 32, 20 and 12 sp text, including a light weight | Before the M2 to M4 screens | — |

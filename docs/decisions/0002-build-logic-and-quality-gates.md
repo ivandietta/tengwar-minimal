@@ -1,6 +1,6 @@
 # 0002. Build logic and quality gates
 
-Last changed: 2026-12-18
+Last changed: 2026-12-19
 
 ## Context
 
@@ -15,14 +15,24 @@ ADR-0001 splits the app into Gradle modules: `:app`, the `:core:*` libraries and
 | `tengwar.android.application` | The Android application plugin, the shared settings below and the permission checks | `:app` |
 | `tengwar.android.library` | The Android library plugin, the same shared settings and the permission check of its test APK | `:core:*` and `:modules:*` |
 | `tengwar.android.compose` | The Compose compiler plugin, the `compose` build feature and the Compose BOM | Modules with Compose UI |
-| `tengwar.settings` | `tengwar.module.boundaries` in every project | `settings.gradle.kts` |
+| `tengwar.kotlin.format` | ktlint, with its version and Compose Rules from the version catalog | The root project, and every Android module through the two plugins above |
+| `tengwar.settings` | `tengwar.module.boundaries` and `tengwar.kotlin.format.coverage` in every project | `settings.gradle.kts` |
 | `tengwar.module.boundaries` | The module boundary check | Every project, through `tengwar.settings` |
+| `tengwar.kotlin.format.coverage` | The check that ktlint covers every project with Kotlin | Every project, through `tengwar.settings` |
 
 The settings that every Android module shares (SDK levels, Java version, test runner, Kotlin and Lint) are one function in `AndroidModule.kt`, which the application and library plugins both call. They are not a plugin of their own, so no module can skip them. A module's build file keeps only what is its own: its namespace, the app's ID, version and release optimization, and its dependencies. A new kind of module, such as a pure Kotlin `:core:model`, gets a plugin of its own that calls the same shared code; a library that only some modules use, such as Hilt or Room, gets an opt-in plugin like `tengwar.android.compose`.
 
-`build-logic` compiles only against the public APIs of the Android Gradle plugin (`gradle-api`) and the Kotlin Gradle plugin (`kotlin-gradle-plugin-api`), as Android's guide to writing Gradle plugins asks. The plugins themselves are declared once, with `apply false`, in the root `build.gradle.kts`, so every module loads the same copy. All their versions come from the version catalog.
+`build-logic` compiles only against the public APIs of the Android Gradle plugin (`gradle-api`) and the Kotlin Gradle plugin (`kotlin-gradle-plugin-api`), as Android's guide to writing Gradle plugins asks, and against the ktlint Gradle plugin (`compileOnly`), whose extension `tengwar.kotlin.format` configures. The plugins themselves are declared once, with `apply false`, in the root `build.gradle.kts`, so every module loads the same copy. All their versions come from the version catalog.
 
-**Settings plugin.** `tengwar.settings` applies `tengwar.module.boundaries` through `gradle.lifecycle.beforeProject`, so every project, the root included, gets the check before its build file runs, and no project configures another, as Gradle's guide to isolated projects recommends. Gradle builds a settings plugin before it reads the settings, so `build-logic-settings` is a small build of its own, as Gradle's guide to structuring builds recommends. It repeats the compiler options, the functional test setup and the plugin validation of `build-logic`.
+**Settings plugin.** `tengwar.settings` applies `tengwar.module.boundaries` and `tengwar.kotlin.format.coverage` through `gradle.lifecycle.beforeProject`, so every project, the root included, gets the check before its build file runs, and no project configures another, as Gradle's guide to isolated projects recommends. Gradle builds a settings plugin before it reads the settings, so `build-logic-settings` is a small build of its own, as Gradle's guide to structuring builds recommends. It repeats the compiler options, the functional test setup and the plugin validation of `build-logic`.
+
+**Formatting.** ktlint formats and checks the Kotlin code and the Kotlin build scripts of every project, so style never comes up in review. The ktlint Gradle plugin (`org.jlleitschuh.gradle.ktlint`) runs it: a spike in December 2026 compared it with Spotless, Kotlinter and the usefulness ktlint plugin on this build. All but Spotless ran ktlint 2.0 and Compose Rules 0.7 with AGP 9's built-in Kotlin, the configuration cache and isolated projects. Spotless supported only ktlint 1.x, and the ktlint Gradle plugin was the only one that also checked the build scripts without extra tasks.
+
+- The rules live in the root `.editorconfig`, which Android Studio reads too: the `android_studio` code style, which follows Android's Kotlin style guide and the layout of Android Studio's formatter; trailing commas, which the Kotlin coding conventions encourage; and composables exempt from the function naming rule, since they are PascalCase nouns. The Compose Rules ruleset adds the Compose API guidelines, such as the order of a composable's parameters.
+- The versions of ktlint and Compose Rules come from the version catalog, so Dependabot updates them. The plugin's own default is older, so `tengwar.kotlin.format` always sets it.
+- `tengwar.kotlin.format` lives in `build-logic`, not in `tengwar.settings`: a settings plugin is loaded where it cannot see the Kotlin and Android Gradle plugins, which the ktlint Gradle plugin needs. The Android convention plugins apply it, and so does the root project, for its own build scripts. So that no project is left out, `checkKotlinFormatCoverage`, which `tengwar.settings` adds to every project, fails for a project that has a Kotlin build script or applies a plugin that compiles Kotlin without applying `tengwar.kotlin.format`.
+- `build-logic` and `build-logic-settings` apply the ktlint Gradle plugin to their own code, with the same ktlint version.
+- `ktlintFormat` fixes what it can. Some findings, such as a line that is too long or a composable's parameter order, are fixed by hand.
 
 **SDK levels.** Minimum 29 (Android 10): `RoleManager`, which the app uses to become the default home app, was added in API 29. Target 37 (Android 17), the latest stable release. Compile against 37.1, the minor release that current Compose libraries require. A library has no target SDK of its own, since it runs with the app's; its instrumented tests and Lint use 37.
 
@@ -37,6 +47,7 @@ The settings that every Android module shares (SDK levels, Java version, test ru
 - the build, which fails on any Kotlin warning;
 - the unit tests;
 - Android Lint;
+- `ktlintCheck` in every project, and `checkKotlinFormatCoverage`, which fails for a project with Kotlin that ktlint does not check;
 - `checkPermissions`, which reads the merged manifest of every APK the build makes: each variant of the app, and the test APK of every module. `INTERNET` (brief, principle 1) and `QUERY_ALL_PACKAGES` (brief, section 5) always fail it. In the app's variants, so does any other permission that `app/allowed-permissions.txt` does not list under a comment that says who needs it; a test APK never reaches users, so its other permissions pass. An entry can use `${applicationId}`, for a permission that a library names after the app, such as the one androidx.core adds;
 - `checkModuleBoundaries`, which fails when a project declares a dependency, in any configuration, that crosses a boundary of ADR-0001. It reads the dependencies once the build files and plugins have run, so it also sees the ones added lazily: through a provider, with `addLater` or in a JVM test suite;
 - the tests of `build-logic` and `build-logic-settings`: unit tests for the rules of each check, and functional tests that run the plugins in sample builds with Gradle TestKit, with the configuration cache on and deprecation warnings as failures. TestKit injects the Android Gradle plugin from the version catalog, so the sample Android builds download nothing, but they need the Android SDK. `validatePlugins` checks every task class as strictly as a cacheable one.
@@ -55,3 +66,6 @@ The settings that every Android module shares (SDK levels, Java version, test ru
 - `build-logic` and `build-logic-settings` repeat part of their build files, so a change to the compiler options, the functional test setup or the plugin validation is made in both.
 - `tengwar.settings` relies on `gradle.lifecycle.beforeProject`, which is incubating in Gradle 9, so a Gradle update can change it.
 - The build logic tests add a few minutes to CI, most of them for the first sample Android build.
+- A ktlint or Compose Rules update can bring new rules. Its Dependabot pull request fails until the code is formatted again in that same pull request.
+- A new kind of module, such as a pure Kotlin `:core:model`, applies `tengwar.kotlin.format` from its own convention plugin. If it does not, `checkKotlinFormatCoverage` fails.
+- The functional tests of `tengwar.kotlin.format` download ktlint and Compose Rules from Maven Central the first time they run.
