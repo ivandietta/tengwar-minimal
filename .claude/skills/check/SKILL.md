@@ -1,19 +1,27 @@
 ---
 name: check
-description: Run the project's checks (build, unit tests, Android Lint, the permission and module boundary checks, and the build logic tests) and report the result. Use before saying that a change is done.
+description: Format the Kotlin code, run the project's checks (build, unit tests, Android Lint, ktlint, the permission and module boundary checks, and the build logic tests) and report the result. Use before saying that a change is done.
 ---
 
 # Run the checks
 
-Run all checks in one Gradle invocation from the repository root. `--continue` keeps going after a failure, so one failing check does not hide another:
+First format the Kotlin code and build scripts with ktlint, in the main build and both build logic builds:
 
 ```
-./gradlew assembleDebug testDebugUnitTest lintDebug checkPermissions checkModuleBoundaries :build-logic:convention:check :build-logic-settings:convention:check --continue
+./gradlew ktlintFormat :build-logic:convention:ktlintFormat :build-logic-settings:convention:ktlintFormat
+```
+
+It fixes what it can and fails on what it cannot, such as a line that is too long or a Compose Rules finding. Do not stop there: fix those by hand in the next step.
+
+Then run all checks in one Gradle invocation from the repository root. `--continue` keeps going after a failure, so one failing check does not hide another:
+
+```
+./gradlew assembleDebug testDebugUnitTest lintDebug ktlintCheck checkKotlinFormatCoverage checkPermissions checkModuleBoundaries :build-logic:convention:check :build-logic-settings:convention:check --continue
 ```
 
 In Windows PowerShell or cmd, use `.\gradlew.bat` in place of `./gradlew`. If Gradle cannot start because the JDK it finds is older than 17, point `JAVA_HOME` at a newer one, such as the JDK bundled with Android Studio, and say so.
 
-Then report:
+Report:
 
 - the result line, `BUILD SUCCESSFUL` or `BUILD FAILED`;
 - for each failure: the task, the first error with its file and line, and the fix you propose.
