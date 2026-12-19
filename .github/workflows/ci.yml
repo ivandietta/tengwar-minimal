@@ -44,5 +44,10 @@ jobs:
       - name: Android Lint
         run: ./gradlew lintDebug
 
-      - name: No INTERNET permission
-        run: ./gradlew checkNoInternetPermission
+      # Every variant's merged manifest, against app/allowed-permissions.txt.
+      - name: Permissions
+        run: ./gradlew checkPermissions
+
+      # The convention plugins' unit and functional tests, and the validation of their tasks.
+      - name: Build logic tests
+        run: ./gradlew :build-logic:convention:check

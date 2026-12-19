@@ -27,6 +27,8 @@ androidx-compose-material3 = { group = "androidx.compose.material3", name = "mat
 # The public APIs that the convention plugins in build-logic compile against.
 android-gradle-plugin-api = { group = "com.android.tools.build", name = "gradle-api", version.ref = "agp" }
 kotlin-gradle-plugin-api = { group = "org.jetbrains.kotlin", name = "kotlin-gradle-plugin-api", version.ref = "kotlin" }
+# The whole Android Gradle plugin, for the sample Android builds in build-logic's functional tests.
+android-gradle-plugin = { group = "com.android.tools.build", name = "gradle", version.ref = "agp" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

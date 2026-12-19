@@ -5,7 +5,10 @@ import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
 
-/** `tengwar.android.application`: the app module, with the configuration every Android module shares. */
+/**
+ * `tengwar.android.application`: the app module, with the configuration every Android module
+ * shares and the check of the permissions it requests.
+ */
 class AndroidApplicationConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         with(target) {
@@ -14,6 +17,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
             extensions.configure<ApplicationExtension> {
                 defaultConfig.targetSdk = SdkLevels.TARGET
             }
+            configurePermissionCheck()
         }
     }
 }

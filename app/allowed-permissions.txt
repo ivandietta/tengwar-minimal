@@ -1,0 +1,9 @@
+# The permissions that the app's merged manifest may request, one per line. The permission check
+# (./gradlew checkPermissions) fails on any other, and always on INTERNET and QUERY_ALL_PACKAGES.
+# Each entry, or group of entries, needs a comment right above it that says who needs it.
+# ${applicationId} stands for the application ID of the variant being checked.
+
+# androidx.core declares this signature permission and requests it. Before Android 13,
+# ContextCompat.registerReceiver protects receivers registered as not exported with it, so that
+# only this app can send them broadcasts.
+${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
