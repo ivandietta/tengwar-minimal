@@ -48,6 +48,11 @@ jobs:
       - name: Permissions
         run: ./gradlew checkPermissions
 
-      # The convention plugins' unit and functional tests, and the validation of their tasks.
+      # Every project's dependencies, against the boundaries in ADR-0001.
+      - name: Module boundaries
+        run: ./gradlew checkModuleBoundaries
+
+      # The unit and functional tests of the plugins in build-logic and build-logic-settings, and
+      # the validation of their tasks.
       - name: Build logic tests
-        run: ./gradlew :build-logic:convention:check
+        run: ./gradlew :build-logic:convention:check :build-logic-settings:convention:check

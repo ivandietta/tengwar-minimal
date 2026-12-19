@@ -16,7 +16,8 @@ Where things are:
 - One test class: `./gradlew testDebugUnitTest --tests "*.ClassNameTest"`
 - Lint: `./gradlew lintDebug`
 - Permission check on every variant's merged manifest, against `app/allowed-permissions.txt`: `./gradlew checkPermissions`
-- Build logic tests, unit and functional (the functional ones build sample projects with the Android SDK): `./gradlew :build-logic:convention:check`
+- Module boundary check on every project's dependencies (ADR-0001): `./gradlew checkModuleBoundaries`
+- Build logic tests, unit and functional (the functional ones build sample projects with the Android SDK): `./gradlew :build-logic:convention:check :build-logic-settings:convention:check`
 - Install on the connected device or emulator: `./gradlew installDebug`
 - Instrumented tests (need a device or emulator): `./gradlew connectedDebugAndroidTest`
 - In Windows PowerShell or cmd, use `.\gradlew.bat` in place of `./gradlew`.

@@ -1,4 +1,4 @@
-# Gradle and Kotlin build output, in every module and in build-logic
+# Gradle and Kotlin build output, in every module and in the included builds
 .gradle
 .kotlin
 build/

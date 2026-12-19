@@ -4,6 +4,9 @@ plugins {
     `kotlin-dsl`
 }
 
+// build-logic-settings/convention/build.gradle.kts repeats the compiler options, the functional
+// test setup and the plugin validation below: keep the two files in step.
+
 kotlin {
     compilerOptions {
         // Warnings fail the build here too, the extra checks included: a deprecated Gradle, AGP

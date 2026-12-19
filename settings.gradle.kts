@@ -1,5 +1,7 @@
 pluginManagement {
-    // The convention plugins that configure every module (ADR-0002).
+    // The settings plugins, such as tengwar.settings below, and the convention plugins that
+    // configure every module (ADR-0002).
+    includeBuild("build-logic-settings")
     includeBuild("build-logic")
     repositories {
         google {
@@ -14,6 +16,8 @@ pluginManagement {
     }
 }
 plugins {
+    // Applies the module boundary check to every project (ADR-0001).
+    id("tengwar.settings")
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
 dependencyResolutionManagement {
