@@ -11,7 +11,7 @@ First format the Kotlin code and build scripts with ktlint, in the main build an
 ./gradlew ktlintFormat :build-logic:convention:ktlintFormat :build-logic-settings:convention:ktlintFormat
 ```
 
-It fixes what it can and fails on what it cannot, such as a line that is too long or a Compose Rules finding. Do not stop there: fix those by hand in the next step.
+It fixes what it can and fails on what it cannot, such as a line that is too long or a Compose Rules finding. Do not stop there: fix those by hand in the next step. Then run `git status --short` and name the files it changed, so its formatting is not mistaken for other edits in the working tree.
 
 Then run all checks in one Gradle invocation from the repository root. `--continue` keeps going after a failure, so one failing check does not hide another:
 
@@ -23,6 +23,7 @@ In Windows PowerShell or cmd, use `.\gradlew.bat` in place of `./gradlew`. If Gr
 
 Report:
 
+- the files that the format step changed, or that it changed none;
 - the result line, `BUILD SUCCESSFUL` or `BUILD FAILED`;
 - for each failure: the task, the first error with its file and line, and the fix you propose.
 
