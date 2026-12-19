@@ -1,6 +1,11 @@
+import java.util.Properties
+
 plugins {
     `kotlin-dsl`
 }
+
+// build-logic-settings/convention/build.gradle.kts repeats the compiler options, the functional
+// test setup and the plugin validation below: keep the two files in step.
 
 kotlin {
     compilerOptions {
@@ -11,14 +16,63 @@ kotlin {
     }
 }
 
+// Functional tests run sample builds with Gradle TestKit. They have a source set of their own, so
+// `test` keeps the fast unit tests, as Gradle's guide to testing plugins shows.
+val functionalTest: SourceSet = sourceSets.create("functionalTest")
+
+// The sample builds apply the Android Gradle plugin, which TestKit injects with the plugins under
+// test. Both resolve in one classpath, so they share one version of each library, as they do in
+// the main build.
+val functionalTestAndroidPlugin = configurations.dependencyScope("functionalTestAndroidPlugin")
+val functionalTestPluginClasspath = configurations.resolvable("functionalTestPluginClasspath") {
+    extendsFrom(configurations.implementation.get(), functionalTestAndroidPlugin.get())
+    attributes.addAllLater(configurations.runtimeClasspath.get().attributes)
+}
+
 dependencies {
     // Only the public APIs of the Android and Kotlin Gradle plugins. The plugins themselves come
     // from the main build's root build file, which declares them with `apply false`.
     implementation(libs.android.gradle.plugin.api)
     implementation(libs.kotlin.gradle.plugin.api)
+    testImplementation(libs.junit)
+    // gradlePlugin.testSourceSets below adds TestKit.
+    "functionalTestImplementation"(libs.junit)
+    "functionalTestAndroidPlugin"(libs.android.gradle.plugin)
+}
+
+tasks.pluginUnderTestMetadata {
+    pluginClasspath.setFrom(sourceSets.main.map { it.output }, functionalTestPluginClasspath)
+}
+
+// The Android SDK for the sample Android builds: ANDROID_HOME, as on CI, or else the sdk.dir that
+// Android Studio writes to the main build's local.properties.
+val androidSdkDirectory: Provider<String> = providers.environmentVariable("ANDROID_HOME")
+    .orElse(
+        providers.fileContents(layout.settingsDirectory.file("../local.properties")).asText
+            .map { text -> Properties().apply { load(text.reader()) }.getProperty("sdk.dir").orEmpty() },
+    )
+
+val functionalTestTask = tasks.register<Test>("functionalTest") {
+    description = "Runs the functional tests, which build sample projects with Gradle TestKit."
+    group = LifecycleBasePlugin.VERIFICATION_GROUP
+    testClassesDirs = functionalTest.output.classesDirs
+    classpath = functionalTest.runtimeClasspath
+    useJUnit()
+    shouldRunAfter(tasks.test)
+    systemProperty("androidSdkDirectory", androidSdkDirectory.getOrElse(""))
+}
+
+tasks.check {
+    dependsOn(functionalTestTask)
+}
+
+tasks.validatePlugins {
+    // Every task class gets the checks that a cacheable one gets (ADR-0002).
+    enableStricterValidation = true
 }
 
 gradlePlugin {
+    testSourceSets(functionalTest)
     plugins {
         register("androidApplication") {
             id = "tengwar.android.application"

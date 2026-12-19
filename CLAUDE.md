@@ -15,7 +15,9 @@ Where things are:
 - Unit tests: `./gradlew testDebugUnitTest`
 - One test class: `./gradlew testDebugUnitTest --tests "*.ClassNameTest"`
 - Lint: `./gradlew lintDebug`
-- No-network check on every variant's merged manifest: `./gradlew checkNoInternetPermission`
+- Permission check on the merged manifest of every APK, the app's variants against `app/allowed-permissions.txt` and the test APKs for `INTERNET` and `QUERY_ALL_PACKAGES`: `./gradlew checkPermissions`
+- Module boundary check on every project's dependencies (ADR-0001): `./gradlew checkModuleBoundaries`
+- Build logic tests, unit and functional (the functional ones build sample projects with the Android SDK): `./gradlew :build-logic:convention:check :build-logic-settings:convention:check`
 - Install on the connected device or emulator: `./gradlew installDebug`
 - Instrumented tests (need a device or emulator): `./gradlew connectedDebugAndroidTest`
 - In Windows PowerShell or cmd, use `.\gradlew.bat` in place of `./gradlew`.
@@ -26,7 +28,7 @@ Before saying a task is done, run `/check` and show its result.
 
 - **Original code only.** Do not copy or adapt code from other launchers or habit trackers (Olauncher and similar), whatever their license. Work from the official Android and Kotlin documentation.
 - **No network.** Never add `android.permission.INTERNET` or any SDK that needs it: no analytics, crash reporting, ads or Google Play services.
-- **Access.** Only a module requests a permission or special access, and only when the user turns it on. Never add `QUERY_ALL_PACKAGES`. Usage access, for Screen time, is the only special access so far; any other (Accessibility, overlay, notification access) needs an ADR first. If a task seems to need one, stop and raise it.
+- **Access.** Only a module requests a permission or special access, and only when the user turns it on. A signature permission that a library defines for the app's own components, such as androidx.core's `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, gives no access, so the core may request it. Never add `QUERY_ALL_PACKAGES`. Every permission in the app's merged manifest, a library's included, is listed in `app/allowed-permissions.txt` under a comment that says who needs it. Usage access, for Screen time, is the only special access so far; any other (Accessibility, overlay, notification access) needs an ADR first. If a task seems to need one, stop and raise it.
 - **Dependencies.** Ask before adding one, including fonts and icon sets. Open-source licenses only.
 - **Secrets and releases.** Never commit keystores, `local.properties` or credentials. Do not tag or publish releases; the maintainer does that.
 - **License.** See `LICENSE`. Do not add license headers to source files unless asked.

@@ -1,10 +1,6 @@
-import com.android.build.api.artifact.SingleArtifact
-import javax.xml.XMLConstants
-import javax.xml.parsers.DocumentBuilderFactory
-import org.w3c.dom.Element
-
-// The SDK levels, Java version, Kotlin and Lint settings and the Compose setup come from the
-// convention plugins in build-logic (ADR-0002).
+// The SDK levels, Java version, Kotlin and Lint settings, the Compose setup and the check of the
+// permissions in allowed-permissions.txt come from the convention plugins in build-logic
+// (ADR-0002).
 plugins {
     id("tengwar.android.application")
     id("tengwar.android.compose")
@@ -44,69 +40,4 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
-}
-
-// The app must never have network access (brief, principle 1). These checks read each
-// variant's merged manifest, so they also catch a permission that a library adds.
-val checkNoInternetPermission = tasks.register("checkNoInternetPermission") {
-    group = "verification"
-    description = "Fails if the merged manifest of any variant requests android.permission.INTERNET."
-}
-
-tasks.named("check") {
-    dependsOn(checkNoInternetPermission)
-}
-
-androidComponents {
-    onVariants { variant ->
-        val variantCheck = tasks.register<NoInternetPermissionCheck>(
-            "check${variant.name.replaceFirstChar { it.uppercase() }}NoInternetPermission",
-        ) {
-            mergedManifest.set(variant.artifacts.get(SingleArtifact.MERGED_MANIFEST))
-        }
-        checkNoInternetPermission.configure { dependsOn(variantCheck) }
-    }
-}
-
-abstract class NoInternetPermissionCheck : DefaultTask() {
-    @get:InputFile
-    abstract val mergedManifest: RegularFileProperty
-
-    @TaskAction
-    fun check() {
-        val manifest = mergedManifest.get().asFile
-        // The merged manifest includes the manifests of libraries. A manifest never has a
-        // DOCTYPE, so refusing one means the parser cannot resolve an external entity.
-        val document = DocumentBuilderFactory.newDefaultInstance()
-            .apply {
-                isNamespaceAware = true
-                setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true)
-                setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
-            }
-            .newDocumentBuilder()
-            .parse(manifest)
-
-        val offendingTags = PERMISSION_REQUEST_TAGS.filter { tag ->
-            val elements = document.getElementsByTagName(tag)
-            (0 until elements.length).any { index ->
-                val element = elements.item(index) as Element
-                element.getAttributeNS(ANDROID_NAMESPACE, "name") == INTERNET_PERMISSION
-            }
-        }
-
-        if (offendingTags.isNotEmpty()) {
-            throw GradleException(
-                "The merged manifest $manifest requests $INTERNET_PERMISSION " +
-                    "in <${offendingTags.joinToString("> and <")}>. Tengwar Minimal must not " +
-                    "have network access. The manifest merger report in " +
-                    "app/build/outputs/logs/ shows which manifest added it.",
-            )
-        }
-    }
-
-    private companion object {
-        const val ANDROID_NAMESPACE = "http://schemas.android.com/apk/res/android"
-        const val INTERNET_PERMISSION = "android.permission.INTERNET"
-        val PERMISSION_REQUEST_TAGS = listOf("uses-permission", "uses-permission-sdk-23")
-    }
 }

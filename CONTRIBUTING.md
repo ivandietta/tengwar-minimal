@@ -15,7 +15,7 @@ Tengwar Minimal is a solo project for now. Issues are welcome: bug reports, idea
 See [Build from source](README.md#build-from-source) for what you need. Before opening a pull request, run the same checks as CI:
 
 ```bash
-./gradlew assembleDebug testDebugUnitTest lintDebug checkNoInternetPermission
+./gradlew assembleDebug testDebugUnitTest lintDebug checkPermissions checkModuleBoundaries :build-logic:convention:check :build-logic-settings:convention:check
 ```
 
 On Windows, use `.\gradlew.bat` in place of `./gradlew`.
