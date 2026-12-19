@@ -5,6 +5,7 @@ paths:
 
 # Kotlin code
 
+- **Formatting.** ktlint formats and checks every Kotlin file and build script with the rules in `.editorconfig` and Compose Rules. Run the format command in `CLAUDE.md` instead of formatting by hand, and fix what it cannot fix by itself.
 - **Strings.** User-facing text goes in `strings.xml`, in English. No hardcoded strings in composables, content descriptions included.
 - **Time.** Logic takes an injected clock and works with local calendar dates. Never read the system time or the default time zone inside logic.
 - **Platform access.** Logic reaches installed apps, usage events, the clock and the time zone through small interfaces (section 5 of the brief), so it runs in JVM unit tests.

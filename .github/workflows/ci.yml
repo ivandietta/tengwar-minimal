@@ -44,6 +44,11 @@ jobs:
       - name: Android Lint
         run: ./gradlew lintDebug
 
+      # ktlint on every project's Kotlin code and build scripts, and the check that no project
+      # with Kotlin is left out (ADR-0002).
+      - name: Kotlin format
+        run: ./gradlew ktlintCheck checkKotlinFormatCoverage
+
       # Every variant's merged manifest, against app/allowed-permissions.txt.
       - name: Permissions
         run: ./gradlew checkPermissions
@@ -52,7 +57,7 @@ jobs:
       - name: Module boundaries
         run: ./gradlew checkModuleBoundaries
 
-      # The unit and functional tests of the plugins in build-logic and build-logic-settings, and
-      # the validation of their tasks.
+      # The unit and functional tests of the plugins in build-logic and build-logic-settings, the
+      # validation of their tasks, and ktlint on their own code.
       - name: Build logic tests
         run: ./gradlew :build-logic:convention:check :build-logic-settings:convention:check

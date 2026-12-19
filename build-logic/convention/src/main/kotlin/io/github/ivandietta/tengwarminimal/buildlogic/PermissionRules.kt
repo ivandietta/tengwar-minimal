@@ -56,13 +56,9 @@ internal fun readRequestedPermissions(manifest: InputStream): Set<String> {
 private object ThrowingErrorHandler : ErrorHandler {
     override fun warning(exception: SAXParseException) = Unit
 
-    override fun error(exception: SAXParseException) {
-        throw exception
-    }
+    override fun error(exception: SAXParseException): Unit = throw exception
 
-    override fun fatalError(exception: SAXParseException) {
-        throw exception
-    }
+    override fun fatalError(exception: SAXParseException): Unit = throw exception
 }
 
 /** The entries of an allowlist, and what is wrong with it: one message per problem. */
@@ -82,7 +78,9 @@ internal fun parseAllowlist(text: String): PermissionAllowlist {
         val lineNumber = index + 1
         when {
             line.isEmpty() -> explained = false
+
             line.startsWith("#") -> explained = true
+
             else -> {
                 val firstLine = firstLines.putIfAbsent(line, lineNumber)
                 val problem = if (firstLine != null) {
@@ -106,11 +104,15 @@ private fun entryProblem(entry: String, explained: Boolean): String? {
     return when {
         otherPlaceholder != null ->
             "$entry uses $otherPlaceholder, but $APPLICATION_ID_PLACEHOLDER is the only placeholder."
+
         !PERMISSION_NAME.matches(name) ->
             "\"$entry\" is not a permission name. A comment goes on a line of its own."
+
         forbiddenReason != null -> "$entry can never be allowed. $forbiddenReason"
+
         !explained ->
             "$entry needs a comment right above it, or above its group, that says who needs it."
+
         else -> null
     }
 }
@@ -179,9 +181,10 @@ internal fun permissionCheckFailure(
         val lines = permissionProblems.map { problem ->
             when (problem) {
                 is PermissionProblem.Forbidden -> "${problem.permission}: ${problem.reason}"
+
                 is PermissionProblem.Unlisted ->
-                    "${problem.permission} is not in $allowlistPath. If the app needs it, list it " +
-                        "there under a comment that says who needs it."
+                    "${problem.permission} is not in $allowlistPath. If the app needs it, list " +
+                        "it there under a comment that says who needs it."
             }
         }
         sections += bulletList(

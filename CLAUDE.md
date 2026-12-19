@@ -15,6 +15,8 @@ Where things are:
 - Unit tests: `./gradlew testDebugUnitTest`
 - One test class: `./gradlew testDebugUnitTest --tests "*.ClassNameTest"`
 - Lint: `./gradlew lintDebug`
+- Format Kotlin code and build scripts with ktlint, in the main build and both build logic builds: `./gradlew ktlintFormat :build-logic:convention:ktlintFormat :build-logic-settings:convention:ktlintFormat`
+- Formatting check, and the check that ktlint covers every project with Kotlin (ADR-0002): `./gradlew ktlintCheck checkKotlinFormatCoverage`
 - Permission check on the merged manifest of every APK, the app's variants against `app/allowed-permissions.txt` and the test APKs for `INTERNET` and `QUERY_ALL_PACKAGES`: `./gradlew checkPermissions`
 - Module boundary check on every project's dependencies (ADR-0001): `./gradlew checkModuleBoundaries`
 - Build logic tests, unit and functional (the functional ones build sample projects with the Android SDK): `./gradlew :build-logic:convention:check :build-logic-settings:convention:check`

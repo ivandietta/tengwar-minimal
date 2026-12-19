@@ -25,9 +25,10 @@ private val JAVA_VERSION = JavaVersion.VERSION_11
 
 /**
  * The configuration that every Android module shares, application or library: SDK levels, Java
- * version, test runner, Kotlin compiler options and Lint.
+ * version, test runner, Kotlin compiler options, Lint and ktlint.
  */
 internal fun Project.configureAndroidModule() {
+    pluginManager.apply("tengwar.kotlin.format")
     extensions.configure<CommonExtension> {
         compileSdk {
             version = release(SdkLevels.COMPILE) { minorApiLevel = SdkLevels.COMPILE_MINOR }

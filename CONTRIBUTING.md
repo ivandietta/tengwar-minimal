@@ -12,10 +12,16 @@ Tengwar Minimal is a solo project for now. Issues are welcome: bug reports, idea
 
 ## Build and check
 
-See [Build from source](README.md#build-from-source) for what you need. Before opening a pull request, run the same checks as CI:
+See [Build from source](README.md#build-from-source) for what you need. Before opening a pull request, format the Kotlin code with ktlint, which follows the rules in `.editorconfig`:
 
 ```bash
-./gradlew assembleDebug testDebugUnitTest lintDebug checkPermissions checkModuleBoundaries :build-logic:convention:check :build-logic-settings:convention:check
+./gradlew ktlintFormat :build-logic:convention:ktlintFormat :build-logic-settings:convention:ktlintFormat
+```
+
+Then run the same checks as CI:
+
+```bash
+./gradlew assembleDebug testDebugUnitTest lintDebug ktlintCheck checkKotlinFormatCoverage checkPermissions checkModuleBoundaries :build-logic:convention:check :build-logic-settings:convention:check
 ```
 
 On Windows, use `.\gradlew.bat` in place of `./gradlew`.

@@ -11,6 +11,13 @@ dependencyResolutionManagement {
             }
         }
         mavenCentral()
+        // The ktlint Gradle plugin, which tengwar.kotlin.format configures, is published only
+        // there.
+        gradlePluginPortal {
+            content {
+                includeGroup("org.jlleitschuh.gradle")
+            }
+        }
     }
     // The main build's version catalog, so both builds use the same plugin versions.
     versionCatalogs {

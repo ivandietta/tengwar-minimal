@@ -1,0 +1,12 @@
+# Formatting rules that ktlint checks and Android Studio reads (ADR-0002).
+root = true
+
+[*.{kt,kts}]
+# Android's Kotlin style guide, in the layout of Android Studio's own formatter.
+ktlint_code_style = android_studio
+# Trailing commas, which the Kotlin coding conventions encourage: diffs stay to the changed line.
+ij_kotlin_allow_trailing_comma = true
+ij_kotlin_allow_trailing_comma_on_call_site = true
+# Composables that emit UI are PascalCase nouns, as the Compose API guidelines and the naming
+# rule in .claude/rules/naming.md ask.
+ktlint_function_naming_ignore_when_annotated_with = Composable

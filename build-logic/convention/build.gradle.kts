@@ -2,10 +2,20 @@ import java.util.Properties
 
 plugins {
     `kotlin-dsl`
+    alias(libs.plugins.ktlint)
 }
 
 // build-logic-settings/convention/build.gradle.kts repeats the compiler options, the functional
 // test setup and the plugin validation below: keep the two files in step.
+
+// ktlint checks this build's own code too, with the main build's version (ADR-0002), and its
+// settings script, which belongs to no project that applies ktlint.
+ktlint {
+    version = libs.versions.ktlint
+    kotlinScriptAdditionalPaths {
+        include(fileTree(layout.settingsDirectory) { include("settings.gradle.kts") })
+    }
+}
 
 kotlin {
     compilerOptions {
@@ -34,10 +44,14 @@ dependencies {
     // from the main build's root build file, which declares them with `apply false`.
     implementation(libs.android.gradle.plugin.api)
     implementation(libs.kotlin.gradle.plugin.api)
+    // The ktlint Gradle plugin's extension, which tengwar.kotlin.format configures. The plugin
+    // itself comes from the main build's root build file, like the Android and Kotlin plugins.
+    compileOnly(libs.ktlint.gradle.plugin)
     testImplementation(libs.junit)
     // gradlePlugin.testSourceSets below adds TestKit.
     "functionalTestImplementation"(libs.junit)
     "functionalTestAndroidPlugin"(libs.android.gradle.plugin)
+    "functionalTestAndroidPlugin"(libs.ktlint.gradle.plugin)
 }
 
 tasks.pluginUnderTestMetadata {
@@ -49,7 +63,9 @@ tasks.pluginUnderTestMetadata {
 val androidSdkDirectory: Provider<String> = providers.environmentVariable("ANDROID_HOME")
     .orElse(
         providers.fileContents(layout.settingsDirectory.file("../local.properties")).asText
-            .map { text -> Properties().apply { load(text.reader()) }.getProperty("sdk.dir").orEmpty() },
+            .map { text ->
+                Properties().apply { load(text.reader()) }.getProperty("sdk.dir").orEmpty()
+            },
     )
 
 val functionalTestTask = tasks.register<Test>("functionalTest") {
@@ -60,6 +76,11 @@ val functionalTestTask = tasks.register<Test>("functionalTest") {
     useJUnit()
     shouldRunAfter(tasks.test)
     systemProperty("androidSdkDirectory", androidSdkDirectory.getOrElse(""))
+    // The main build's version catalog, which tengwar.kotlin.format reads in the sample builds.
+    systemProperty(
+        "versionCatalogFile",
+        layout.settingsDirectory.file("../gradle/libs.versions.toml").asFile.absolutePath,
+    )
 }
 
 tasks.check {
@@ -83,6 +104,11 @@ gradlePlugin {
             id = "tengwar.android.library"
             implementationClass =
                 "io.github.ivandietta.tengwarminimal.buildlogic.AndroidLibraryConventionPlugin"
+        }
+        register("kotlinFormat") {
+            id = "tengwar.kotlin.format"
+            implementationClass =
+                "io.github.ivandietta.tengwarminimal.buildlogic.KotlinFormatConventionPlugin"
         }
         register("androidCompose") {
             id = "tengwar.android.compose"

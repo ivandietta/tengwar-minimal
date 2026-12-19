@@ -59,8 +59,8 @@ class ModuleBoundaryRulesTest {
     @Test
     fun boundaryViolation_coreOnTheApp_isAViolation() {
         assertEquals(
-            ":core:ui depends on :app in androidTestImplementation, but a :core:* project depends " +
-                "only on other :core:* projects (ADR-0001).",
+            ":core:ui depends on :app in androidTestImplementation, but a :core:* project " +
+                "depends only on other :core:* projects (ADR-0001).",
             boundaryViolation(CORE_UI, "androidTestImplementation", APP),
         )
     }

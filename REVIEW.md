@@ -26,7 +26,7 @@ Report these as nits:
 
 ## Do not report
 
-- What CI already fails on: compile errors, Android Lint findings, the permission check (`INTERNET` and `QUERY_ALL_PACKAGES` in any APK, test APKs included, and any permission of the app missing from `app/allowed-permissions.txt`) and the module boundary check (a module that declares a dependency on another module or on `:app`, or a core project that declares one on anything outside `:core`).
+- What CI already fails on: compile errors, Android Lint findings, formatting and the Compose Rules that ktlint checks, the permission check (`INTERNET` and `QUERY_ALL_PACKAGES` in any APK, test APKs included, and any permission of the app missing from `app/allowed-permissions.txt`) and the module boundary check (a module that declares a dependency on another module or on `:app`, or a core project that declares one on anything outside `:core`).
 - Style that is a matter of taste.
 - Missing tests for code without logic, such as previews, theme values and plain data classes.
 
