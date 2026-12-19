@@ -20,12 +20,17 @@ class ModuleBoundariesFunctionalTest {
 
     @Test
     fun checkModuleBoundaries_moduleOnAnotherModule_fails() {
-        writeSampleBuild(HABITS to dependencies("implementation(project(\":modules:screen-time\"))"))
+        writeSampleBuild(
+            HABITS to dependencies("implementation(project(\":modules:screen-time\"))"),
+        )
 
         val result = runCheckModuleBoundaries().buildAndFail()
 
         assertEquals(TaskOutcome.FAILED, result.task("$HABITS:checkModuleBoundaries")?.outcome)
-        assertOutputContains(result, ":modules:habits depends on :modules:screen-time in implementation, but")
+        assertOutputContains(
+            result,
+            ":modules:habits depends on :modules:screen-time in implementation, but",
+        )
     }
 
     @Test
@@ -51,13 +56,17 @@ class ModuleBoundariesFunctionalTest {
     @Test
     fun checkModuleBoundaries_dependencyThroughAProvider_fails() {
         writeSampleBuild(
-            HABITS to dependencies("implementation(provider { project(\":modules:screen-time\") })"),
+            HABITS to
+                dependencies("implementation(provider { project(\":modules:screen-time\") })"),
         )
 
         val result = runCheckModuleBoundaries().buildAndFail()
 
         assertEquals(TaskOutcome.FAILED, result.task("$HABITS:checkModuleBoundaries")?.outcome)
-        assertOutputContains(result, ":modules:habits depends on :modules:screen-time in implementation, but")
+        assertOutputContains(
+            result,
+            ":modules:habits depends on :modules:screen-time in implementation, but",
+        )
     }
 
     @Test
@@ -74,7 +83,10 @@ class ModuleBoundariesFunctionalTest {
         val result = runCheckModuleBoundaries().buildAndFail()
 
         assertEquals(TaskOutcome.FAILED, result.task("$HABITS:checkModuleBoundaries")?.outcome)
-        assertOutputContains(result, ":modules:habits depends on :modules:screen-time in implementation, but")
+        assertOutputContains(
+            result,
+            ":modules:habits depends on :modules:screen-time in implementation, but",
+        )
     }
 
     @Test
@@ -96,7 +108,10 @@ class ModuleBoundariesFunctionalTest {
         val result = runCheckModuleBoundaries().buildAndFail()
 
         assertEquals(TaskOutcome.FAILED, result.task("$HABITS:checkModuleBoundaries")?.outcome)
-        assertOutputContains(result, ":modules:habits depends on :modules:screen-time in testImplementation, but")
+        assertOutputContains(
+            result,
+            ":modules:habits depends on :modules:screen-time in testImplementation, but",
+        )
     }
 
     @Test
@@ -113,7 +128,13 @@ class ModuleBoundariesFunctionalTest {
 
         // tengwar.settings applies the check to every project, the root and the folders included.
         listOf(":", APP, ":core", CORE_UI, ":modules", HABITS, SCREEN_TIME).forEach { project ->
-            val task = if (project == ":") ":checkModuleBoundaries" else "$project:checkModuleBoundaries"
+            val task = if (project ==
+                ":"
+            ) {
+                ":checkModuleBoundaries"
+            } else {
+                "$project:checkModuleBoundaries"
+            }
             assertEquals(task, TaskOutcome.SUCCESS, result.task(task)?.outcome)
         }
     }
@@ -150,7 +171,12 @@ class ModuleBoundariesFunctionalTest {
     private fun runCheckModuleBoundaries(): GradleRunner = GradleRunner.create()
         .withProjectDir(temporaryFolder.root)
         .withPluginClasspath()
-        .withArguments("checkModuleBoundaries", "--continue", "--configuration-cache", "--warning-mode=fail")
+        .withArguments(
+            "checkModuleBoundaries",
+            "--continue",
+            "--configuration-cache",
+            "--warning-mode=fail",
+        )
 
     private fun writeFile(path: String, content: String) {
         temporaryFolder.root.resolve(path).apply { parentFile.mkdirs() }
@@ -158,7 +184,10 @@ class ModuleBoundariesFunctionalTest {
     }
 
     private fun assertOutputContains(result: BuildResult, text: String) {
-        assertTrue("The output does not contain \"$text\":\n${result.output}", result.output.contains(text))
+        assertTrue(
+            "The output does not contain \"$text\":\n${result.output}",
+            result.output.contains(text),
+        )
     }
 
     private companion object {

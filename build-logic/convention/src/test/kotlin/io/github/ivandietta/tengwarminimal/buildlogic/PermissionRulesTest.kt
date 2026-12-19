@@ -24,7 +24,8 @@ class PermissionRulesTest {
 
     @Test
     fun findPermissionProblems_internetOnTheAllowlist_isStillForbidden() {
-        val problems = problemsOf(usesPermission(INTERNET), allowlist = "# Listed anyway.\n$INTERNET")
+        val problems =
+            problemsOf(usesPermission(INTERNET), allowlist = "# Listed anyway.\n$INTERNET")
 
         assertEquals(listOf(forbidden(INTERNET)), problems)
     }
@@ -38,7 +39,8 @@ class PermissionRulesTest {
 
     @Test
     fun findPermissionProblems_unlistedPermission_isUnlisted() {
-        val problems = problemsOf(usesPermission(CAMERA), allowlist = "# Habit reminders.\n$VIBRATE")
+        val problems =
+            problemsOf(usesPermission(CAMERA), allowlist = "# Habit reminders.\n$VIBRATE")
 
         assertEquals(listOf(PermissionProblem.Unlisted(CAMERA)), problems)
     }
@@ -73,14 +75,16 @@ class PermissionRulesTest {
 
     @Test
     fun findPermissionProblems_severalProblems_areInAlphabeticalOrder() {
-        val problems = problemsOf(usesPermission(VIBRATE) + usesPermission(INTERNET) + usesPermission(CAMERA))
+        val problems =
+            problemsOf(usesPermission(VIBRATE) + usesPermission(INTERNET) + usesPermission(CAMERA))
 
         assertEquals(listOf(CAMERA, INTERNET, VIBRATE), problems.map { it.permission })
     }
 
     @Test
     fun findForbiddenPermissions_otherPermissionsToo_reportsOnlyTheForbidden() {
-        val problems = findForbiddenPermissions(setOf(QUERY_ALL_PACKAGES, CAMERA, INTERNET, VIBRATE))
+        val problems =
+            findForbiddenPermissions(setOf(QUERY_ALL_PACKAGES, CAMERA, INTERNET, VIBRATE))
 
         assertEquals(listOf(forbidden(INTERNET), forbidden(QUERY_ALL_PACKAGES)), problems)
     }
@@ -96,7 +100,8 @@ class PermissionRulesTest {
     fun readRequestedPermissions_declarationsAndComponentPermissions_areNotRequests() {
         val requested = readRequestedPermissions(
             manifest(
-                """<permission android:name="$APPLICATION_ID.OWN" android:protectionLevel="signature"/>""" +
+                """<permission android:name="$APPLICATION_ID.OWN" """ +
+                    """android:protectionLevel="signature"/>""" +
                     """<application><receiver android:name=".Receiver" """ +
                     """android:permission="android.permission.DUMP"/></application>""",
             ).byteInputStream(),
@@ -144,7 +149,9 @@ class PermissionRulesTest {
         val allowlist = parseAllowlist(CAMERA)
 
         assertEquals(
-            listOf("line 1: $CAMERA needs a comment right above it, or above its group, that says who needs it."),
+            listOf(
+                "line 1: $CAMERA needs a comment right above it, or above its group, that says who needs it.",
+            ),
             allowlist.problems,
         )
     }
@@ -154,7 +161,10 @@ class PermissionRulesTest {
         val allowlist = parseAllowlist("# The QR scanner.\n\n$CAMERA")
 
         assertEquals(1, allowlist.problems.size)
-        assertTrue(allowlist.problems.single(), allowlist.problems.single().startsWith("line 3: $CAMERA needs a comment"))
+        assertTrue(
+            allowlist.problems.single(),
+            allowlist.problems.single().startsWith("line 3: $CAMERA needs a comment"),
+        )
     }
 
     @Test
@@ -162,7 +172,9 @@ class PermissionRulesTest {
         val allowlist = parseAllowlist("$CAMERA # The QR scanner.")
 
         assertEquals(
-            listOf("line 1: \"$CAMERA # The QR scanner.\" is not a permission name. A comment goes on a line of its own."),
+            listOf(
+                "line 1: \"$CAMERA # The QR scanner.\" is not a permission name. A comment goes on a line of its own.",
+            ),
             allowlist.problems,
         )
     }
@@ -203,7 +215,8 @@ class PermissionRulesTest {
 
     @Test
     fun permissionCheckFailure_noProblems_isNull() {
-        val message = failureMessage(allowlistProblems = emptyList(), permissionProblems = emptyList())
+        val message =
+            failureMessage(allowlistProblems = emptyList(), permissionProblems = emptyList())
 
         assertNull(message)
     }
@@ -213,7 +226,10 @@ class PermissionRulesTest {
         val message = checkNotNull(
             failureMessage(
                 allowlistProblems = emptyList(),
-                permissionProblems = listOf(forbidden(INTERNET), PermissionProblem.Unlisted(CAMERA)),
+                permissionProblems = listOf(
+                    forbidden(INTERNET),
+                    PermissionProblem.Unlisted(CAMERA),
+                ),
             ),
         )
 
@@ -238,7 +254,12 @@ class PermissionRulesTest {
             ),
         )
 
-        assertTrue(message, message.startsWith("app/allowed-permissions.txt has problems:\n- line 1: a problem.\n\n"))
+        assertTrue(
+            message,
+            message.startsWith(
+                "app/allowed-permissions.txt has problems:\n- line 1: a problem.\n\n",
+            ),
+        )
     }
 
     @Test
@@ -250,7 +271,10 @@ class PermissionRulesTest {
 
     @Test
     fun testApkPermissionCheckFailure_forbiddenPermissions_pointToTheTestManifest() {
-        val message = testApkFailureMessage(forbidden = listOf(forbidden(INTERNET), forbidden(QUERY_ALL_PACKAGES)))
+        val message =
+            testApkFailureMessage(
+                forbidden = listOf(forbidden(INTERNET), forbidden(QUERY_ALL_PACKAGES)),
+            )
 
         assertEquals(
             """

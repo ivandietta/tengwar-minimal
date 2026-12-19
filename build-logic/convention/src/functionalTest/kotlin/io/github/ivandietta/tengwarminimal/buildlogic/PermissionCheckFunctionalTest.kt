@@ -27,8 +27,14 @@ class PermissionCheckFunctionalTest {
 
         assertVariantChecks(result, TaskOutcome.FAILED)
         assertOutputContains(result, "$CAMERA is not in app/allowed-permissions.txt.")
-        assertOutputContains(result, "app/build/outputs/logs/manifest-merger-debug-report.txt shows")
-        assertOutputContains(result, "app/build/outputs/logs/manifest-merger-release-report.txt shows")
+        assertOutputContains(
+            result,
+            "app/build/outputs/logs/manifest-merger-debug-report.txt shows",
+        )
+        assertOutputContains(
+            result,
+            "app/build/outputs/logs/manifest-merger-release-report.txt shows",
+        )
     }
 
     @Test
@@ -60,11 +66,20 @@ class PermissionCheckFunctionalTest {
 
         val result = runCheckPermissions().buildAndFail()
 
-        assertEquals(TaskOutcome.FAILED, result.task(":app:checkDebugAndroidTestPermissions")?.outcome)
+        assertEquals(
+            TaskOutcome.FAILED,
+            result.task(":app:checkDebugAndroidTestPermissions")?.outcome,
+        )
         assertVariantChecks(result, TaskOutcome.SUCCESS)
-        assertOutputContains(result, "The merged manifest of the debugAndroidTest APK of :app requests permissions")
+        assertOutputContains(
+            result,
+            "The merged manifest of the debugAndroidTest APK of :app requests permissions",
+        )
         assertOutputContains(result, "- $INTERNET: Tengwar Minimal never has network access")
-        assertOutputContains(result, "declare it in app/src/androidTest/AndroidManifest.xml with tools:node=\"remove\".")
+        assertOutputContains(
+            result,
+            "declare it in app/src/androidTest/AndroidManifest.xml with tools:node=\"remove\".",
+        )
     }
 
     @Test
@@ -73,21 +88,42 @@ class PermissionCheckFunctionalTest {
 
         val result = runCheckPermissions().buildAndFail()
 
-        assertEquals(TaskOutcome.FAILED, result.task(":library:checkDebugAndroidTestPermissions")?.outcome)
-        assertOutputContains(result, "The merged manifest of the debugAndroidTest APK of :library requests")
-        assertOutputContains(result, "- $QUERY_ALL_PACKAGES: Tengwar Minimal finds the apps it lists")
-        assertOutputContains(result, "declare it in library/src/androidTest/AndroidManifest.xml with tools:node=")
+        assertEquals(
+            TaskOutcome.FAILED,
+            result.task(":library:checkDebugAndroidTestPermissions")?.outcome,
+        )
+        assertOutputContains(
+            result,
+            "The merged manifest of the debugAndroidTest APK of :library requests",
+        )
+        assertOutputContains(
+            result,
+            "- $QUERY_ALL_PACKAGES: Tengwar Minimal finds the apps it lists",
+        )
+        assertOutputContains(
+            result,
+            "declare it in library/src/androidTest/AndroidManifest.xml with tools:node=",
+        )
     }
 
     @Test
     fun checkPermissions_unlistedPermissionInTheTestManifests_passes() {
-        writeSampleBuild(appTestPermissions = listOf(CAMERA), libraryTestPermissions = listOf(CAMERA))
+        writeSampleBuild(
+            appTestPermissions = listOf(CAMERA),
+            libraryTestPermissions = listOf(CAMERA),
+        )
 
         val result = runCheckPermissions().build()
 
         assertVariantChecks(result, TaskOutcome.SUCCESS)
-        assertEquals(TaskOutcome.SUCCESS, result.task(":app:checkDebugAndroidTestPermissions")?.outcome)
-        assertEquals(TaskOutcome.SUCCESS, result.task(":library:checkDebugAndroidTestPermissions")?.outcome)
+        assertEquals(
+            TaskOutcome.SUCCESS,
+            result.task(":app:checkDebugAndroidTestPermissions")?.outcome,
+        )
+        assertEquals(
+            TaskOutcome.SUCCESS,
+            result.task(":library:checkDebugAndroidTestPermissions")?.outcome,
+        )
     }
 
     private fun writeSampleBuild(
@@ -167,7 +203,12 @@ class PermissionCheckFunctionalTest {
     private fun runCheckPermissions(): GradleRunner = GradleRunner.create()
         .withProjectDir(temporaryFolder.root)
         .withPluginClasspath()
-        .withArguments("checkPermissions", "--continue", "--configuration-cache", "--warning-mode=fail")
+        .withArguments(
+            "checkPermissions",
+            "--continue",
+            "--configuration-cache",
+            "--warning-mode=fail",
+        )
 
     private fun writeFile(path: String, content: String) {
         file(path).writeText(content.trimIndent() + "\n")
@@ -190,7 +231,10 @@ class PermissionCheckFunctionalTest {
     }
 
     private fun assertOutputContains(result: BuildResult, text: String) {
-        assertTrue("The output does not contain \"$text\":\n${result.output}", result.output.contains(text))
+        assertTrue(
+            "The output does not contain \"$text\":\n${result.output}",
+            result.output.contains(text),
+        )
     }
 
     private companion object {

@@ -114,7 +114,10 @@ abstract class TestApkPermissionCheck : DefaultTask() {
 private fun readMergedManifest(manifest: File): Set<String> = try {
     manifest.inputStream().use { readRequestedPermissions(it) }
 } catch (exception: SAXException) {
-    throw GradleException("Could not read the merged manifest $manifest: ${exception.message}", exception)
+    throw GradleException(
+        "Could not read the merged manifest $manifest: ${exception.message}",
+        exception,
+    )
 }
 
 /**
@@ -128,7 +131,8 @@ internal fun <VariantT : Variant> Project.configurePermissionChecks(
 ) {
     val checkPermissions = tasks.register("checkPermissions") {
         group = LifecycleBasePlugin.VERIFICATION_GROUP
-        description = "Checks the permissions that the merged manifest of each APK of the module requests."
+        description =
+            "Checks the permissions that the merged manifest of each APK of the module requests."
     }
     tasks.named(LifecycleBasePlugin.CHECK_TASK_NAME) {
         dependsOn(checkPermissions)
@@ -159,7 +163,8 @@ private fun Project.registerVariantPermissionCheck(
         .map { displayPath(it.asFile, rootDirectory) }
     return tasks.register<PermissionCheck>(permissionCheckName(variant.name)) {
         group = LifecycleBasePlugin.VERIFICATION_GROUP
-        description = "Checks the permissions that the ${variant.name} variant's merged manifest requests."
+        description =
+            "Checks the permissions that the ${variant.name} variant's merged manifest requests."
         mergedManifest.set(variant.artifacts.get(SingleArtifact.MERGED_MANIFEST))
         allowlist.set(allowlistFile)
         applicationId.set(variant.applicationId)
@@ -178,7 +183,8 @@ private fun Project.registerTestApkPermissionCheck(
     val projectPath = path
     return tasks.register<TestApkPermissionCheck>(permissionCheckName(deviceTest.name)) {
         group = LifecycleBasePlugin.VERIFICATION_GROUP
-        description = "Checks the permissions that the ${deviceTest.name} APK's merged manifest requests."
+        description =
+            "Checks the permissions that the ${deviceTest.name} APK's merged manifest requests."
         mergedManifest.set(deviceTest.artifacts.get(SingleArtifact.MERGED_MANIFEST))
         apkName.set(deviceTest.name)
         modulePath.set(projectPath)

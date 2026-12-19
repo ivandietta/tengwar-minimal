@@ -33,11 +33,13 @@ class ModuleBoundariesConventionPlugin : Plugin<Project> {
                     }
             }
         }
-        val checkModuleBoundaries = target.tasks.register<ModuleBoundariesCheck>("checkModuleBoundaries") {
-            group = LifecycleBasePlugin.VERIFICATION_GROUP
-            description = "Checks that the project's dependencies respect the module boundaries (ADR-0001)."
-            violations.set(boundaryViolations)
-        }
+        val checkModuleBoundaries =
+            target.tasks.register<ModuleBoundariesCheck>("checkModuleBoundaries") {
+                group = LifecycleBasePlugin.VERIFICATION_GROUP
+                description =
+                    "Checks that the project's dependencies respect the module boundaries (ADR-0001)."
+                violations.set(boundaryViolations)
+            }
         target.tasks.named(LifecycleBasePlugin.CHECK_TASK_NAME) {
             dependsOn(checkModuleBoundaries)
         }

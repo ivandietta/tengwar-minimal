@@ -59,7 +59,9 @@ tasks.pluginUnderTestMetadata {
 val androidSdkDirectory: Provider<String> = providers.environmentVariable("ANDROID_HOME")
     .orElse(
         providers.fileContents(layout.settingsDirectory.file("../local.properties")).asText
-            .map { text -> Properties().apply { load(text.reader()) }.getProperty("sdk.dir").orEmpty() },
+            .map { text ->
+                Properties().apply { load(text.reader()) }.getProperty("sdk.dir").orEmpty()
+            },
     )
 
 val functionalTestTask = tasks.register<Test>("functionalTest") {
