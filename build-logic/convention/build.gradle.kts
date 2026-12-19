@@ -72,6 +72,11 @@ val functionalTestTask = tasks.register<Test>("functionalTest") {
     useJUnit()
     shouldRunAfter(tasks.test)
     systemProperty("androidSdkDirectory", androidSdkDirectory.getOrElse(""))
+    // The main build's version catalog, which tengwar.kotlin.format reads in the sample builds.
+    systemProperty(
+        "versionCatalogFile",
+        layout.settingsDirectory.file("../gradle/libs.versions.toml").asFile.absolutePath,
+    )
 }
 
 tasks.check {
