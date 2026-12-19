@@ -6,7 +6,7 @@ A minimalist Android launcher: a clock and a text list of apps. Modules you turn
 
 ## Privacy
 
-Tengwar Minimal never declares the `android.permission.INTERNET` permission, so it cannot reach the network on its own. CI fails any change that adds it, including through a library. There are no accounts, analytics, ads or crash reporting.
+Tengwar Minimal never declares the `android.permission.INTERNET` permission, so it cannot reach the network on its own. Every permission it requests is listed in [`app/allowed-permissions.txt`](app/allowed-permissions.txt), with who needs it, and CI fails any change that adds another one, or `INTERNET` itself, including through a library. There are no accounts, analytics, ads or crash reporting.
 
 ## Build from source
 

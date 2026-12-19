@@ -8,33 +8,48 @@ ADR-0001 splits the app into Gradle modules: `:app`, the `:core:*` libraries and
 
 ## Decision
 
-**Convention plugins.** The shared build configuration lives in `build-logic`, a build that `settings.gradle.kts` includes from `pluginManagement`. Its `convention` project holds the convention plugins, written as Kotlin classes: Android's guidance for large projects recommends these typed binary plugins over precompiled script plugins.
+**Convention plugins.** The shared build configuration lives in two builds that `settings.gradle.kts` includes from `pluginManagement`: the `convention` project of `build-logic` holds the plugins that configure the modules, and the `convention` project of `build-logic-settings` holds the settings plugin and the plugin it applies to every project. They are written as Kotlin classes: Android's guidance for large projects recommends these typed binary plugins over precompiled script plugins.
 
 | Plugin | What it adds | Applied by |
 |---|---|---|
-| `tengwar.android.application` | The Android application plugin and the shared settings below | `:app` |
+| `tengwar.android.application` | The Android application plugin, the shared settings below and the permission check | `:app` |
 | `tengwar.android.library` | The Android library plugin and the same shared settings | `:core:*` and `:modules:*` |
 | `tengwar.android.compose` | The Compose compiler plugin, the `compose` build feature and the Compose BOM | Modules with Compose UI |
+| `tengwar.settings` | `tengwar.module.boundaries` in every project | `settings.gradle.kts` |
+| `tengwar.module.boundaries` | The module boundary check | Every project, through `tengwar.settings` |
 
 The settings that every Android module shares (SDK levels, Java version, test runner, Kotlin and Lint) are one function in `AndroidModule.kt`, which the application and library plugins both call. They are not a plugin of their own, so no module can skip them. A module's build file keeps only what is its own: its namespace, the app's ID, version and release optimization, and its dependencies. A new kind of module, such as a pure Kotlin `:core:model`, gets a plugin of its own that calls the same shared code; a library that only some modules use, such as Hilt or Room, gets an opt-in plugin like `tengwar.android.compose`.
 
 `build-logic` compiles only against the public APIs of the Android Gradle plugin (`gradle-api`) and the Kotlin Gradle plugin (`kotlin-gradle-plugin-api`), as Android's guide to writing Gradle plugins asks. The plugins themselves are declared once, with `apply false`, in the root `build.gradle.kts`, so every module loads the same copy. All their versions come from the version catalog.
 
+**Settings plugin.** `tengwar.settings` applies `tengwar.module.boundaries` through `gradle.lifecycle.beforeProject`, so every project, the root included, gets the check before its build file runs, and no project configures another, as Gradle's guide to isolated projects recommends. Gradle builds a settings plugin before it reads the settings, so `build-logic-settings` is a small build of its own, as Gradle's guide to structuring builds recommends. It repeats the compiler options, the functional test setup and the plugin validation of `build-logic`.
+
 **SDK levels.** Minimum 29 (Android 10): `RoleManager`, which the app uses to become the default home app, was added in API 29. Target 37 (Android 17), the latest stable release. Compile against 37.1, the minor release that current Compose libraries require. A library has no target SDK of its own, since it runs with the app's; its instrumented tests and Lint use 37.
 
 **Java 11.** Java and Kotlin compile for Java 11. AGP's built-in Kotlin takes Kotlin's JVM target from `compileOptions`, so one value sets both.
 
-**Warnings fail the build.** Kotlin compiler warnings are errors in every module and source set, tests included, and in `build-logic` itself. The compiler's extra checks are on (`extraWarnings`), so the warnings that K2 leaves out by default, such as an unused variable or a `var` that could be a `val`, fail the build as well. Android Lint treats warnings as errors too, except the checks that only report a newer version of a dependency, of Gradle or of AGP (`AndroidGradlePluginVersion`, `GradleDependency` and `NewerVersionAvailable`): Dependabot proposes those updates.
+**Warnings fail the build.** Kotlin compiler warnings are errors in every module and source set, tests included, and in `build-logic` and `build-logic-settings` themselves. The compiler's extra checks are on (`extraWarnings`), so the warnings that K2 leaves out by default, such as an unused variable or a `var` that could be a `val`, fail the build as well. Android Lint treats warnings as errors too, except the checks that only report a newer version of a dependency, of Gradle or of AGP (`AndroidGradlePluginVersion`, `GradleDependency` and `NewerVersionAvailable`): Dependabot proposes those updates.
 
 **Dependency updates.** Dependabot opens one pull request a month per ecosystem: the GitHub Actions pinned in the workflows, and the Gradle version catalog and wrapper. Its titles start with `ci(deps)` or `build(deps)`, so they pass the "PR title" check. The configuration is in `.github/dependabot.yml`.
 
-**Quality gates.** CI runs these checks on every pull request and on `main`, and the ruleset on `main` requires them to pass (brief, section 8): the build, which fails on any Kotlin warning; the unit tests; Android Lint; and `checkNoInternetPermission`, which fails when the merged manifest of any variant requests `android.permission.INTERNET` (brief, principle 1).
+**Quality gates.** CI runs these checks on every pull request and on `main`, and the ruleset on `main` requires them to pass (brief, section 8):
+
+- the build, which fails on any Kotlin warning;
+- the unit tests;
+- Android Lint;
+- `checkPermissions`, which reads the merged manifest of every variant. `INTERNET` (brief, principle 1) and `QUERY_ALL_PACKAGES` (brief, section 5) always fail it, and so does any other permission that `app/allowed-permissions.txt` does not list under a comment that says who needs it. An entry can use `${applicationId}`, for a permission that a library names after the app, such as the one androidx.core adds;
+- `checkModuleBoundaries`, which fails when a project declares a dependency, in any configuration, that crosses a boundary of ADR-0001;
+- the tests of `build-logic` and `build-logic-settings`: unit tests for the rules of each check, and functional tests that run the plugins in sample builds with Gradle TestKit, with the configuration cache on and deprecation warnings as failures. TestKit injects the Android Gradle plugin from the version catalog, so the sample Android builds download nothing, but they need the Android SDK. `validatePlugins` checks every task class as strictly as a cacheable one.
 
 ## Consequences
 
 - A new module applies one or two plugins and gets the same settings as the rest. Raising an SDK level or the Java version is one edit in `build-logic`.
 - A module's build file no longer shows those settings: to see them, read `build-logic`.
-- Every build runs the code in `build-logic`, so a change to it gets the same review as app code (brief, section 9).
+- Every build runs the code in `build-logic` and `build-logic-settings`, so a change to them gets the same review as app code (brief, section 9).
 - Each plugin that a convention plugin applies must also be declared in the root `build.gradle.kts`; a missing one fails the build with "Plugin with id … not found".
 - A warning blocks the pull request that introduces it. That includes a deprecation that arrives with a dependency update: the Dependabot pull request fails until the deprecated call is replaced in that same pull request.
 - Dependabot does not raise SDK levels. Following a new Android release is a change by hand in `build-logic`.
+- A dependency update that adds a permission fails CI until `app/allowed-permissions.txt` lists it, with the reason, or the app's manifest removes it with `tools:node="remove"`. Either way, the permission shows in the pull request's diff.
+- `build-logic` and `build-logic-settings` repeat part of their build files, so a change to the compiler options, the functional test setup or the plugin validation is made in both.
+- `tengwar.settings` relies on `gradle.lifecycle.beforeProject`, which is incubating in Gradle 9, so a Gradle update can change it.
+- The build logic tests add a few minutes to CI, most of them for the first sample Android build.

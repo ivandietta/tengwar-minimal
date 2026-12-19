@@ -6,9 +6,10 @@ What code review, by `/code-review` or by a person, should flag in this reposito
 
 Report these as Important, however small the change:
 
-- **Network.** Anything that adds `android.permission.INTERNET`, a library that needs the network, or analytics, crash reporting, ads or Google Play services (principle 1).
-- **Access.** A permission or special access requested outside the module that needs it, requested before the user turns that module on, or a module that breaks instead of degrading without it. Any `QUERY_ALL_PACKAGES`. Any special access other than usage access without an ADR (principle 2).
-- **Module boundaries.** A `:modules:*` project that depends on another module or on `:app`, or core code that refers to a specific module (ADR-0001).
+- **Network.** A library that needs the network, even one whose manifest leaves out `INTERNET`, or analytics, crash reporting, ads or Google Play services (principle 1).
+- **Access.** A permission or special access requested outside the module that needs it, requested before the user turns that module on, or a module that breaks instead of degrading without it. Any special access other than usage access without an ADR (principle 2).
+- **New permissions.** Any entry added to `app/allowed-permissions.txt`. Say what the permission allows and who needs it, so the maintainer decides on it.
+- **Module boundaries.** Core code that refers to a specific module, or data that crosses modules outside the extension points (ADR-0001).
 - **Logic without tests.** New or changed logic, above all usage aggregation, habit math and date handling, with no unit test in the same change.
 - **System time in logic.** Logic that reads the system clock or the default time zone instead of an injected clock.
 - **Hardcoded user-facing text.** Text the user sees, content descriptions included, written in code instead of `strings.xml`.
@@ -25,7 +26,7 @@ Report these as nits:
 
 ## Do not report
 
-- What CI already fails on: compile errors, Android Lint findings and the no-network manifest check.
+- What CI already fails on: compile errors, Android Lint findings, the permission check (`INTERNET`, `QUERY_ALL_PACKAGES` and any permission missing from `app/allowed-permissions.txt`) and the module boundary check (a module that depends on another module or on `:app`, or a core project that depends on anything outside `:core`).
 - Style that is a matter of taste.
 - Missing tests for code without logic, such as previews, theme values and plain data classes.
 

@@ -88,7 +88,7 @@ The ADRs in `docs/decisions/` hold the context and consequences. A decision with
 | Dependencies | Open-source only, in the Gradle version catalog. No Google Play services, analytics, crash reporting or ads SDKs | Follows from principle 1 and keeps F-Droid possible. |
 | Dependency updates | Dependabot, monthly, one pull request per ecosystem: the GitHub Actions pinned in the workflows, and the Gradle version catalog and wrapper. Its titles start with `ci(deps)` or `build(deps)`, so they pass the "PR title" check ([ADR-0002](decisions/0002-build-logic-and-quality-gates.md)) | Pinned versions stay current without edits by hand, and each update goes through CI and review like any other change. |
 | Static analysis | Kotlin compiler warnings, extra checks included, and Android Lint warnings fail the build, except Lint's "newer version available" checks; ktlint for formatting ([ADR-0002](decisions/0002-build-logic-and-quality-gates.md)) | A warning is fixed in the pull request that causes it, instead of piling up. detekt's stable line lags behind current Kotlin; revisit it when detekt 2.0 is stable. |
-| Build | Gradle Kotlin DSL, a version catalog, and convention plugins in `build-logic`. Java and Kotlin compile for Java 11 ([ADR-0002](decisions/0002-build-logic-and-quality-gates.md)) | Every module gets its shared configuration from one place. Versions come from current stable releases. |
+| Build | Gradle Kotlin DSL, a version catalog, convention plugins in `build-logic`, and a settings plugin in `build-logic-settings` that applies the module boundary check to every project. Java and Kotlin compile for Java 11 ([ADR-0002](decisions/0002-build-logic-and-quality-gates.md)) | Every module gets its shared configuration from one place, and no project is left out of the boundary check. Versions come from current stable releases. |
 
 ## 6. Platform notes and calculation rules
 
@@ -205,7 +205,7 @@ Each item still open is an issue in the M0 milestone on GitHub, with one pull re
 - **CI is the gate.** Nothing merges with a red build. A ruleset on `main` enforces it for everyone: changes arrive only through squash-merged pull requests whose required checks, "Build, test and check" and "PR title", are green and up to date with `main`, so the history stays linear. The ruleset names these jobs, so renaming one in `.github/workflows` means updating the ruleset.
 - **Small changes.** One slice of a milestone per issue, branch and pull request, reviewable in one sitting. The description follows the pull request template: what changed, why, and how it was verified. The title follows Conventional Commits, because squash merging makes it the commit on `main`; the "PR title" check fails when it does not.
 - **Manual checks are written down.** Anything that needs a device (default home, usage access, package events, gestures) has steps in `docs/manual-tests.md`.
-- **Permissions are reviewed at each release.** Read the merged manifest's permission list before tagging; libraries can add entries.
+- **Permissions are a reviewed change.** CI fails on every pull request when the merged manifest of any variant requests a permission that `app/allowed-permissions.txt` does not list, so a permission that a library adds is caught in the pull request that brings it. Each entry says who needs it, and review weighs it like code. `INTERNET` and `QUERY_ALL_PACKAGES` always fail.
 - **Accessibility is not a final pass only.** New screens ship with content descriptions and survive the largest font scale.
 
 ## 9. Working with Claude Code

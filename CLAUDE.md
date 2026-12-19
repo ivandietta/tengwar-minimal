@@ -28,7 +28,7 @@ Before saying a task is done, run `/check` and show its result.
 
 - **Original code only.** Do not copy or adapt code from other launchers or habit trackers (Olauncher and similar), whatever their license. Work from the official Android and Kotlin documentation.
 - **No network.** Never add `android.permission.INTERNET` or any SDK that needs it: no analytics, crash reporting, ads or Google Play services.
-- **Access.** Only a module requests a permission or special access, and only when the user turns it on. Never add `QUERY_ALL_PACKAGES`. Usage access, for Screen time, is the only special access so far; any other (Accessibility, overlay, notification access) needs an ADR first. If a task seems to need one, stop and raise it.
+- **Access.** Only a module requests a permission or special access, and only when the user turns it on. Never add `QUERY_ALL_PACKAGES`. Every permission in the merged manifest, a library's included, is listed in `app/allowed-permissions.txt` under a comment that says who needs it. Usage access, for Screen time, is the only special access so far; any other (Accessibility, overlay, notification access) needs an ADR first. If a task seems to need one, stop and raise it.
 - **Dependencies.** Ask before adding one, including fonts and icon sets. Open-source licenses only.
 - **Secrets and releases.** Never commit keystores, `local.properties` or credentials. Do not tag or publish releases; the maintainer does that.
 - **License.** See `LICENSE`. Do not add license headers to source files unless asked.
