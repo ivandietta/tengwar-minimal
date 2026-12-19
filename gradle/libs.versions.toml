@@ -8,6 +8,9 @@ lifecycleRuntimeKtx = "2.11.1"
 activityCompose = "1.13.1"
 kotlin = "2.5.0"
 composeBom = "2026.12.00"
+ktlint = "2.0.0"
+ktlintGradle = "15.0.1"
+composeRules = "0.7.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -29,9 +32,16 @@ android-gradle-plugin-api = { group = "com.android.tools.build", name = "gradle-
 kotlin-gradle-plugin-api = { group = "org.jetbrains.kotlin", name = "kotlin-gradle-plugin-api", version.ref = "kotlin" }
 # The whole Android Gradle plugin, for the sample Android builds in build-logic's functional tests.
 android-gradle-plugin = { group = "com.android.tools.build", name = "gradle", version.ref = "agp" }
+# ktlint itself. The ktlint Gradle plugin downloads it; this entry gives it a version that
+# Dependabot updates.
+ktlint-cli = { group = "io.github.ktlint.core", name = "ktlint-cli", version.ref = "ktlint" }
+# The Compose Rules ruleset for ktlint.
+compose-rules-ktlint = { group = "io.nlopez.compose.rules", name = "ktlint", version.ref = "composeRules" }
+# The ktlint Gradle plugin, which tengwar.settings applies to every project.
+ktlint-gradle-plugin = { group = "org.jlleitschuh.gradle", name = "ktlint-gradle", version.ref = "ktlintGradle" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
-
+ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlintGradle" }

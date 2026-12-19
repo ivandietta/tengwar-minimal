@@ -2,10 +2,16 @@ import java.util.Properties
 
 plugins {
     `kotlin-dsl`
+    alias(libs.plugins.ktlint)
 }
 
 // build-logic-settings/convention/build.gradle.kts repeats the compiler options, the functional
 // test setup and the plugin validation below: keep the two files in step.
+
+// ktlint checks this build's own code too, with the main build's version (ADR-0002).
+ktlint {
+    version = libs.versions.ktlint
+}
 
 kotlin {
     compilerOptions {
@@ -34,10 +40,14 @@ dependencies {
     // from the main build's root build file, which declares them with `apply false`.
     implementation(libs.android.gradle.plugin.api)
     implementation(libs.kotlin.gradle.plugin.api)
+    // The ktlint Gradle plugin's extension, which tengwar.kotlin.format configures. The plugin
+    // itself comes from the main build's root build file, like the Android and Kotlin plugins.
+    compileOnly(libs.ktlint.gradle.plugin)
     testImplementation(libs.junit)
     // gradlePlugin.testSourceSets below adds TestKit.
     "functionalTestImplementation"(libs.junit)
     "functionalTestAndroidPlugin"(libs.android.gradle.plugin)
+    "functionalTestAndroidPlugin"(libs.ktlint.gradle.plugin)
 }
 
 tasks.pluginUnderTestMetadata {
@@ -83,6 +93,11 @@ gradlePlugin {
             id = "tengwar.android.library"
             implementationClass =
                 "io.github.ivandietta.tengwarminimal.buildlogic.AndroidLibraryConventionPlugin"
+        }
+        register("kotlinFormat") {
+            id = "tengwar.kotlin.format"
+            implementationClass =
+                "io.github.ivandietta.tengwarminimal.buildlogic.KotlinFormatConventionPlugin"
         }
         register("androidCompose") {
             id = "tengwar.android.compose"

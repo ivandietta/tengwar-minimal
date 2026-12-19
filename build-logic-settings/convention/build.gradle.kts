@@ -1,9 +1,15 @@
 plugins {
     `kotlin-dsl`
+    alias(libs.plugins.ktlint)
 }
 
 // The compiler options, the functional test setup and the plugin validation below repeat
 // build-logic/convention/build.gradle.kts: keep the two files in step.
+
+// ktlint checks this build's own code too, with the main build's version (ADR-0002).
+ktlint {
+    version = libs.versions.ktlint
+}
 
 kotlin {
     compilerOptions {
@@ -48,6 +54,11 @@ gradlePlugin {
             id = "tengwar.settings"
             implementationClass =
                 "io.github.ivandietta.tengwarminimal.buildlogicsettings.SettingsConventionPlugin"
+        }
+        register("kotlinFormatCoverage") {
+            id = "tengwar.kotlin.format.coverage"
+            implementationClass =
+                "io.github.ivandietta.tengwarminimal.buildlogicsettings.KotlinFormatCoverageConventionPlugin"
         }
         register("moduleBoundaries") {
             id = "tengwar.module.boundaries"
