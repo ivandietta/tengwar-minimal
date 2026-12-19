@@ -38,7 +38,7 @@ The settings that every Android module shares (SDK levels, Java version, test ru
 - the unit tests;
 - Android Lint;
 - `checkPermissions`, which reads the merged manifest of every variant. `INTERNET` (brief, principle 1) and `QUERY_ALL_PACKAGES` (brief, section 5) always fail it, and so does any other permission that `app/allowed-permissions.txt` does not list under a comment that says who needs it. An entry can use `${applicationId}`, for a permission that a library names after the app, such as the one androidx.core adds;
-- `checkModuleBoundaries`, which fails when a project declares a dependency, in any configuration, that crosses a boundary of ADR-0001;
+- `checkModuleBoundaries`, which fails when a project declares a dependency, in any configuration, that crosses a boundary of ADR-0001. It reads the dependencies once the build files and plugins have run, so it also sees the ones added lazily: through a provider, with `addLater` or in a JVM test suite;
 - the tests of `build-logic` and `build-logic-settings`: unit tests for the rules of each check, and functional tests that run the plugins in sample builds with Gradle TestKit, with the configuration cache on and deprecation warnings as failures. TestKit injects the Android Gradle plugin from the version catalog, so the sample Android builds download nothing, but they need the Android SDK. `validatePlugins` checks every task class as strictly as a cacheable one.
 
 ## Consequences
@@ -50,6 +50,7 @@ The settings that every Android module shares (SDK levels, Java version, test ru
 - A warning blocks the pull request that introduces it. That includes a deprecation that arrives with a dependency update: the Dependabot pull request fails until the deprecated call is replaced in that same pull request.
 - Dependabot does not raise SDK levels. Following a new Android release is a change by hand in `build-logic`.
 - A dependency update that adds a permission fails CI until `app/allowed-permissions.txt` lists it, with the reason, or the app's manifest removes it with `tools:node="remove"`. Either way, the permission shows in the pull request's diff.
+- A project dependency that a `withDependencies` or `defaultDependencies` action adds escapes `checkModuleBoundaries`, since Gradle runs those actions only when a classpath resolves. Review looks for one instead (`REVIEW.md`).
 - `build-logic` and `build-logic-settings` repeat part of their build files, so a change to the compiler options, the functional test setup or the plugin validation is made in both.
 - `tengwar.settings` relies on `gradle.lifecycle.beforeProject`, which is incubating in Gradle 9, so a Gradle update can change it.
 - The build logic tests add a few minutes to CI, most of them for the first sample Android build.

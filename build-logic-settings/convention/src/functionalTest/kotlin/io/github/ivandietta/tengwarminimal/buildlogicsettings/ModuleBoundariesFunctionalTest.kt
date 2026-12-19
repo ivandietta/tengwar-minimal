@@ -20,7 +20,7 @@ class ModuleBoundariesFunctionalTest {
 
     @Test
     fun checkModuleBoundaries_moduleOnAnotherModule_fails() {
-        writeSampleBuild(HABITS to "implementation(project(\":modules:screen-time\"))")
+        writeSampleBuild(HABITS to dependencies("implementation(project(\":modules:screen-time\"))"))
 
         val result = runCheckModuleBoundaries().buildAndFail()
 
@@ -30,7 +30,7 @@ class ModuleBoundariesFunctionalTest {
 
     @Test
     fun checkModuleBoundaries_moduleTestsOnTheApp_fail() {
-        writeSampleBuild(HABITS to "testImplementation(project(\":app\"))")
+        writeSampleBuild(HABITS to dependencies("testImplementation(project(\":app\"))"))
 
         val result = runCheckModuleBoundaries().buildAndFail()
 
@@ -40,7 +40,7 @@ class ModuleBoundariesFunctionalTest {
 
     @Test
     fun checkModuleBoundaries_coreOnAModule_fails() {
-        writeSampleBuild(CORE_UI to "api(project(\":modules:habits\"))")
+        writeSampleBuild(CORE_UI to dependencies("api(project(\":modules:habits\"))"))
 
         val result = runCheckModuleBoundaries().buildAndFail()
 
@@ -49,10 +49,64 @@ class ModuleBoundariesFunctionalTest {
     }
 
     @Test
+    fun checkModuleBoundaries_dependencyThroughAProvider_fails() {
+        writeSampleBuild(
+            HABITS to dependencies("implementation(provider { project(\":modules:screen-time\") })"),
+        )
+
+        val result = runCheckModuleBoundaries().buildAndFail()
+
+        assertEquals(TaskOutcome.FAILED, result.task("$HABITS:checkModuleBoundaries")?.outcome)
+        assertOutputContains(result, ":modules:habits depends on :modules:screen-time in implementation, but")
+    }
+
+    @Test
+    fun checkModuleBoundaries_dependencyAddedLater_fails() {
+        writeSampleBuild(
+            HABITS to """
+                val screenTime = dependencies.project(":modules:screen-time")
+                configurations.implementation {
+                    dependencies.addLater(provider { screenTime })
+                }
+            """,
+        )
+
+        val result = runCheckModuleBoundaries().buildAndFail()
+
+        assertEquals(TaskOutcome.FAILED, result.task("$HABITS:checkModuleBoundaries")?.outcome)
+        assertOutputContains(result, ":modules:habits depends on :modules:screen-time in implementation, but")
+    }
+
+    @Test
+    fun checkModuleBoundaries_testSuiteOnAModule_fails() {
+        writeSampleBuild(
+            HABITS to """
+                testing {
+                    suites {
+                        named<JvmTestSuite>("test") {
+                            dependencies {
+                                implementation(project(":modules:screen-time"))
+                            }
+                        }
+                    }
+                }
+            """,
+        )
+
+        val result = runCheckModuleBoundaries().buildAndFail()
+
+        assertEquals(TaskOutcome.FAILED, result.task("$HABITS:checkModuleBoundaries")?.outcome)
+        assertOutputContains(result, ":modules:habits depends on :modules:screen-time in testImplementation, but")
+    }
+
+    @Test
     fun checkModuleBoundaries_dependenciesWithinTheBoundaries_pass() {
         writeSampleBuild(
-            APP to "implementation(project(\":modules:habits\"))\nimplementation(project(\":core:ui\"))",
-            HABITS to "implementation(project(\":core:ui\"))",
+            APP to dependencies(
+                "implementation(project(\":modules:habits\"))",
+                "implementation(project(\":core:ui\"))",
+            ),
+            HABITS to dependencies("implementation(project(\":core:ui\"))"),
         )
 
         val result = runCheckModuleBoundaries().build()
@@ -64,8 +118,11 @@ class ModuleBoundariesFunctionalTest {
         }
     }
 
-    /** Writes the sample build, with the dependencies that each project's build file declares. */
-    private fun writeSampleBuild(vararg dependencies: Pair<String, String>) {
+    /**
+     * Writes the sample build: four Java libraries, each with the build file body given for it, if
+     * any, after its plugins block.
+     */
+    private fun writeSampleBuild(vararg buildFileBodies: Pair<String, String>) {
         writeFile(
             "settings.gradle.kts",
             """
@@ -77,18 +134,17 @@ class ModuleBoundariesFunctionalTest {
             include("$APP", "$CORE_UI", "$HABITS", "$SCREEN_TIME")
             """,
         )
-        val declared = dependencies.toMap()
+        val bodies = buildFileBodies.toMap()
         listOf(APP, CORE_UI, HABITS, SCREEN_TIME).forEach { project ->
             val buildFile = project.removePrefix(":").replace(':', '/') + "/build.gradle.kts"
-            writeFile(
-                buildFile,
-                "plugins {\n    `java-library`\n}\n\ndependencies {\n" +
-                    declared[project].orEmpty().lines().filter { it.isNotBlank() }
-                        .joinToString("") { "    $it\n" } +
-                    "}\n",
-            )
+            val body = bodies[project].orEmpty().trimIndent()
+            writeFile(buildFile, "plugins {\n    `java-library`\n}\n\n$body")
         }
     }
+
+    /** A dependencies block with [declarations], one per line. */
+    private fun dependencies(vararg declarations: String): String =
+        declarations.joinToString("", prefix = "dependencies {\n", postfix = "}") { "    $it\n" }
 
     /** Runs the check in every project, even after one fails. */
     private fun runCheckModuleBoundaries(): GradleRunner = GradleRunner.create()
