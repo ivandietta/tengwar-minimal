@@ -12,8 +12,8 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 
 /**
- * Runs `checkPermissions` in a sample Android build, an app that depends on a library, with the
- * convention plugins and the Android Gradle plugin that TestKit injects.
+ * Runs `checkPermissions` in a sample Android build, an app that depends on a library, each with a
+ * test APK, with the convention plugins and the Android Gradle plugin that TestKit injects.
  */
 class PermissionCheckFunctionalTest {
     @get:Rule
@@ -54,9 +54,47 @@ class PermissionCheckFunctionalTest {
         assertVariantChecks(result, TaskOutcome.SUCCESS)
     }
 
+    @Test
+    fun checkPermissions_internetInTheAppTestManifest_fails() {
+        writeSampleBuild(appTestPermissions = listOf(INTERNET))
+
+        val result = runCheckPermissions().buildAndFail()
+
+        assertEquals(TaskOutcome.FAILED, result.task(":app:checkDebugAndroidTestPermissions")?.outcome)
+        assertVariantChecks(result, TaskOutcome.SUCCESS)
+        assertOutputContains(result, "The merged manifest of the debugAndroidTest APK of :app requests permissions")
+        assertOutputContains(result, "- $INTERNET: Tengwar Minimal never has network access")
+        assertOutputContains(result, "declare it in app/src/androidTest/AndroidManifest.xml with tools:node=\"remove\".")
+    }
+
+    @Test
+    fun checkPermissions_queryAllPackagesInALibraryTestManifest_fails() {
+        writeSampleBuild(libraryTestPermissions = listOf(QUERY_ALL_PACKAGES))
+
+        val result = runCheckPermissions().buildAndFail()
+
+        assertEquals(TaskOutcome.FAILED, result.task(":library:checkDebugAndroidTestPermissions")?.outcome)
+        assertOutputContains(result, "The merged manifest of the debugAndroidTest APK of :library requests")
+        assertOutputContains(result, "- $QUERY_ALL_PACKAGES: Tengwar Minimal finds the apps it lists")
+        assertOutputContains(result, "declare it in library/src/androidTest/AndroidManifest.xml with tools:node=")
+    }
+
+    @Test
+    fun checkPermissions_unlistedPermissionInTheTestManifests_passes() {
+        writeSampleBuild(appTestPermissions = listOf(CAMERA), libraryTestPermissions = listOf(CAMERA))
+
+        val result = runCheckPermissions().build()
+
+        assertVariantChecks(result, TaskOutcome.SUCCESS)
+        assertEquals(TaskOutcome.SUCCESS, result.task(":app:checkDebugAndroidTestPermissions")?.outcome)
+        assertEquals(TaskOutcome.SUCCESS, result.task(":library:checkDebugAndroidTestPermissions")?.outcome)
+    }
+
     private fun writeSampleBuild(
         appPermissions: List<String> = emptyList(),
         libraryPermissions: List<String> = emptyList(),
+        appTestPermissions: List<String> = emptyList(),
+        libraryTestPermissions: List<String> = emptyList(),
         allowlist: String = "",
     ) {
         writeFile(
@@ -95,6 +133,7 @@ class PermissionCheckFunctionalTest {
             """,
         )
         writeFile("app/src/main/AndroidManifest.xml", manifest(appPermissions))
+        writeFile("app/src/androidTest/AndroidManifest.xml", manifest(appTestPermissions))
         writeFile("app/allowed-permissions.txt", allowlist)
         writeFile(
             "library/build.gradle.kts",
@@ -109,6 +148,7 @@ class PermissionCheckFunctionalTest {
             """,
         )
         writeFile("library/src/main/AndroidManifest.xml", manifest(libraryPermissions))
+        writeFile("library/src/androidTest/AndroidManifest.xml", manifest(libraryTestPermissions))
     }
 
     /** Points the sample build to the Android SDK that the build passes in, as Android Studio does. */
@@ -123,7 +163,7 @@ class PermissionCheckFunctionalTest {
         }
     }
 
-    /** Runs every variant's check, even after one fails, so that each test sees them all. */
+    /** Runs every check, even after one fails, so that each test sees them all. */
     private fun runCheckPermissions(): GradleRunner = GradleRunner.create()
         .withProjectDir(temporaryFolder.root)
         .withPluginClasspath()
@@ -156,5 +196,6 @@ class PermissionCheckFunctionalTest {
     private companion object {
         const val CAMERA = "android.permission.CAMERA"
         const val INTERNET = "android.permission.INTERNET"
+        const val QUERY_ALL_PACKAGES = "android.permission.QUERY_ALL_PACKAGES"
     }
 }

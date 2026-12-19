@@ -79,6 +79,20 @@ class PermissionRulesTest {
     }
 
     @Test
+    fun findForbiddenPermissions_otherPermissionsToo_reportsOnlyTheForbidden() {
+        val problems = findForbiddenPermissions(setOf(QUERY_ALL_PACKAGES, CAMERA, INTERNET, VIBRATE))
+
+        assertEquals(listOf(forbidden(INTERNET), forbidden(QUERY_ALL_PACKAGES)), problems)
+    }
+
+    @Test
+    fun findForbiddenPermissions_noForbiddenPermission_isEmpty() {
+        val problems = findForbiddenPermissions(setOf(CAMERA, VIBRATE))
+
+        assertEquals(emptyList<PermissionProblem>(), problems)
+    }
+
+    @Test
     fun readRequestedPermissions_declarationsAndComponentPermissions_areNotRequests() {
         val requested = readRequestedPermissions(
             manifest(
@@ -227,6 +241,29 @@ class PermissionRulesTest {
         assertTrue(message, message.startsWith("app/allowed-permissions.txt has problems:\n- line 1: a problem.\n\n"))
     }
 
+    @Test
+    fun testApkPermissionCheckFailure_noForbiddenPermission_isNull() {
+        val message = testApkFailureMessage(forbidden = emptyList())
+
+        assertNull(message)
+    }
+
+    @Test
+    fun testApkPermissionCheckFailure_forbiddenPermissions_pointToTheTestManifest() {
+        val message = testApkFailureMessage(forbidden = listOf(forbidden(INTERNET), forbidden(QUERY_ALL_PACKAGES)))
+
+        assertEquals(
+            """
+            The merged manifest of the debugAndroidTest APK of :core:ui requests permissions it must not:
+            - $INTERNET: ${FORBIDDEN_PERMISSIONS.getValue(INTERNET)}
+            - $QUERY_ALL_PACKAGES: ${FORBIDDEN_PERMISSIONS.getValue(QUERY_ALL_PACKAGES)}
+
+            To drop one that a library adds, declare it in core/ui/src/androidTest/AndroidManifest.xml with tools:node="remove".
+            """.trimIndent(),
+            message,
+        )
+    }
+
     private fun problemsOf(
         manifestElements: String,
         allowlist: String = "",
@@ -247,13 +284,21 @@ class PermissionRulesTest {
         permissionProblems = permissionProblems,
     )
 
+    private fun testApkFailureMessage(forbidden: List<PermissionProblem.Forbidden>): String? =
+        testApkPermissionCheckFailure(
+            apkName = "debugAndroidTest",
+            modulePath = ":core:ui",
+            testManifestPath = "core/ui/src/androidTest/AndroidManifest.xml",
+            forbidden = forbidden,
+        )
+
     private fun manifest(elements: String): String =
         """<manifest xmlns:android="http://schemas.android.com/apk/res/android">$elements</manifest>"""
 
     private fun usesPermission(permission: String): String =
         """<uses-permission android:name="$permission"/>"""
 
-    private fun forbidden(permission: String): PermissionProblem =
+    private fun forbidden(permission: String): PermissionProblem.Forbidden =
         PermissionProblem.Forbidden(permission, FORBIDDEN_PERMISSIONS.getValue(permission))
 
     private companion object {

@@ -1,13 +1,15 @@
 package io.github.ivandietta.tengwarminimal.buildlogic
 
 import com.android.build.api.dsl.ApplicationExtension
+import com.android.build.api.variant.ApplicationAndroidComponentsExtension
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
+import org.gradle.kotlin.dsl.getByType
 
 /**
  * `tengwar.android.application`: the app module, with the configuration every Android module
- * shares and the check of the permissions it requests.
+ * shares and the checks of the permissions that it and its test APK request.
  */
 class AndroidApplicationConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
@@ -17,7 +19,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
             extensions.configure<ApplicationExtension> {
                 defaultConfig.targetSdk = SdkLevels.TARGET
             }
-            configurePermissionCheck()
+            configurePermissionChecks(extensions.getByType<ApplicationAndroidComponentsExtension>())
         }
     }
 }

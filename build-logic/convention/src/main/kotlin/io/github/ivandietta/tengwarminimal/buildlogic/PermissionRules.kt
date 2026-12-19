@@ -150,6 +150,17 @@ internal fun findPermissionProblems(
 }
 
 /**
+ * The permissions in [requested] that a test APK must not request, in alphabetical order: only the
+ * forbidden ones, since a test APK never reaches users.
+ */
+internal fun findForbiddenPermissions(requested: Set<String>): List<PermissionProblem.Forbidden> =
+    requested.sorted().mapNotNull { permission ->
+        FORBIDDEN_PERMISSIONS[permission]?.let { reason ->
+            PermissionProblem.Forbidden(permission, reason)
+        }
+    }
+
+/**
  * The message that the check of [variantName] fails with, or null when [allowlistProblems] and
  * [permissionProblems] are both empty. [allowlistPath] and [mergerReportPath] are shown as given.
  */
@@ -181,6 +192,26 @@ internal fun permissionCheckFailure(
             "that a library adds, declare it in the app's manifest with tools:node=\"remove\"."
     }
     return sections.joinToString("\n\n").ifEmpty { null }
+}
+
+/**
+ * The message that the check of the test APK [apkName] of the module [modulePath] fails with, or
+ * null when [forbidden] is empty. [testManifestPath], the module's androidTest manifest, is shown
+ * as given.
+ */
+internal fun testApkPermissionCheckFailure(
+    apkName: String,
+    modulePath: String,
+    testManifestPath: String,
+    forbidden: List<PermissionProblem.Forbidden>,
+): String? {
+    if (forbidden.isEmpty()) return null
+    val requests = bulletList(
+        "The merged manifest of the $apkName APK of $modulePath requests permissions it must not:",
+        forbidden.map { problem -> "${problem.permission}: ${problem.reason}" },
+    )
+    return "$requests\n\nTo drop one that a library adds, declare it in $testManifestPath with " +
+        "tools:node=\"remove\"."
 }
 
 private fun bulletList(title: String, items: List<String>): String =
