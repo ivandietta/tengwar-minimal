@@ -39,6 +39,8 @@ The setup is part of the repository:
 
 Rules that must always hold are not left to instructions: CI, the ruleset on `main` and permission rules enforce them. [Section 9 of the brief](docs/project-brief.md#9-working-with-claude-code) describes the loop for each change.
 
+[`docs/ai-workflow.md`](docs/ai-workflow.md) is a running log per milestone of what was delegated, what Claude got wrong and how it was caught, and what the maintainer decided.
+
 ## License
 
 Tengwar Minimal is free software, released under the [GNU General Public License v3.0](LICENSE).

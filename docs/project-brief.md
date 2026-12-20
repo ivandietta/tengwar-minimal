@@ -4,7 +4,7 @@
 
 Last changed: 20 December 2026.
 
-This brief says what we are building, why, and in what order. Each topic lives in one document, and documents state only current decisions: when a decision changes, edit the document that owns it and delete what it replaces. Git history keeps the earlier versions.
+This brief says what we are building, why, and in what order. Each topic lives in one document, and documents state only current decisions: when a decision changes, edit the document that owns it and delete what it replaces. Git history keeps the earlier versions. The [AI workflow log](ai-workflow.md) is the exception: each entry records its milestone as it happened, and is not rewritten when a decision changes.
 
 | Document | Owns |
 |---|---|
@@ -14,6 +14,7 @@ This brief says what we are building, why, and in what order. Each topic lives i
 | [`CLAUDE.md`](../CLAUDE.md) and [`.claude/`](../.claude/) | Commands, working rules, skills and shared permissions for Claude Code |
 | [`REVIEW.md`](../REVIEW.md) | What code review treats as important |
 | [`CONTRIBUTING.md`](../CONTRIBUTING.md) | How issues, branches and pull requests work, and who can contribute code |
+| [AI workflow log](ai-workflow.md) | Per milestone, what was delegated, what Claude got wrong and how it was caught, and what the maintainer decided |
 
 ## 1. Summary
 
@@ -147,7 +148,7 @@ The figures assume about 10 hours a week from someone who already programs. Re-e
 - App baseline: minimum SDK 29, the final package name and an empty Home screen.
 - Multi-module structure: `build-logic`, `build-logic-settings` and `:core:design-system`. The other Gradle modules are created by the milestone that gives them content.
 - The Claude Code setup in section 9: `CLAUDE.md`, rules per folder, skills, shared permissions, `REVIEW.md` and the pull request template.
-- The first entry of `docs/ai-workflow.md`.
+- The first entry of [`docs/ai-workflow.md`](ai-workflow.md).
 
 Each item still open is an issue in the M0 milestone on GitHub, with one pull request each.
 
@@ -234,7 +235,7 @@ Each item still open is an issue in the M0 milestone on GitHub, with one pull re
 
 Permission rules are guardrails, not a sandbox. A shell command can still reach a file that the file tools cannot, and an allowed Gradle command runs whatever the build scripts contain, so a change to a build file gets the same review as code.
 
-`docs/ai-workflow.md` is a running log per milestone of what was delegated, what Claude got wrong and how it was caught, and what the maintainer decided. It is the raw material for section 11.
+[`docs/ai-workflow.md`](ai-workflow.md) is a running log per milestone of what was delegated, what Claude got wrong and how it was caught, and what the maintainer decided. It is the raw material for section 11.
 
 ## 10. Releases and distribution
 
