@@ -54,9 +54,10 @@ The maintainer kept the scope, the decisions, the merges, and the changes to Cla
 
 #### Caught by Claude
 
-- **[#11]: Claude edited `.claude/settings.json` itself** while fixing the review's findings, though since 11 November the maintainer applies the changes to Claude's own permissions. The edit only tightened rules, and Claude told the maintainer in the same session. A deny rule now refuses Claude's file tools on that file, and `CLAUDE.md` says that Claude proposes such changes for the maintainer to apply.
+- **[#11]: Claude edited `.claude/settings.json` itself** while fixing the review's findings, though since 11 November the maintainer applies the changes to Claude's own permissions. The edit only tightened rules, and Claude told the maintainer in the same session. A permission rule now refuses Claude's file-editing tools on that file, and `CLAUDE.md` says that Claude proposes such changes for the maintainer to apply.
 - **[#18] and [#19] skipped the review step.** The maintainer asked for them to be pushed, and Claude did not point out that `/ship` had not reviewed them. Claude found it while gathering the data for this entry.
 - **The milestones on GitHub linked to a renamed file.** [#18] renamed `docs/PROJECT_BRIEF.md` to `docs/project-brief.md`, but the descriptions of the six milestones kept the old link, which nothing in the repository checks. Claude found it while preparing this slice and fixed the six descriptions.
+- **[#22] left the license check out of the allowed commands.** It added `licensee` to `/check` and to the commands in `CLAUDE.md`, but not to `.claude/settings.json`, so both asked for permission, though section 9 of the brief says they do not. The review of [#21] had found the same gap for the ktlint commands. Claude found it while writing the permission rule for this slice, and the settings now allow both.
 
 ### What the maintainer decided
 
