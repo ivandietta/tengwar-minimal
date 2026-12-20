@@ -9,7 +9,8 @@ import org.gradle.kotlin.dsl.getByType
 
 /**
  * `tengwar.android.application`: the app module, with the configuration every Android module
- * shares and the checks of the permissions that it and its test APK request.
+ * shares, the checks of the permissions that it and its test APK request, and the check of the
+ * licenses of the libraries it packages.
  */
 class AndroidApplicationConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
@@ -20,6 +21,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                 defaultConfig.targetSdk = SdkLevels.TARGET
             }
             configurePermissionChecks(extensions.getByType<ApplicationAndroidComponentsExtension>())
+            configureLicenseCheck()
         }
     }
 }

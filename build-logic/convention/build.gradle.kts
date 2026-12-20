@@ -47,11 +47,15 @@ dependencies {
     // The ktlint Gradle plugin's extension, which tengwar.kotlin.format configures. The plugin
     // itself comes from the main build's root build file, like the Android and Kotlin plugins.
     compileOnly(libs.ktlint.gradle.plugin)
+    // The Licensee Gradle plugin's extension, which the license check configures. The plugin
+    // itself comes from the main build's root build file too.
+    compileOnly(libs.licensee.gradle.plugin)
     testImplementation(libs.junit)
     // gradlePlugin.testSourceSets below adds TestKit.
     "functionalTestImplementation"(libs.junit)
     "functionalTestAndroidPlugin"(libs.android.gradle.plugin)
     "functionalTestAndroidPlugin"(libs.ktlint.gradle.plugin)
+    "functionalTestAndroidPlugin"(libs.licensee.gradle.plugin)
 }
 
 tasks.pluginUnderTestMetadata {
