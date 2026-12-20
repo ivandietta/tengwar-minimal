@@ -11,6 +11,7 @@ composeBom = "2026.12.00"
 ktlint = "2.0.0"
 ktlintGradle = "15.0.1"
 composeRules = "0.7.0"
+licensee = "1.14.1"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -40,9 +41,13 @@ compose-rules-ktlint = { group = "io.nlopez.compose.rules", name = "ktlint", ver
 # The ktlint Gradle plugin. tengwar.kotlin.format in build-logic compiles against it, and
 # build-logic's functional tests inject it into their sample builds.
 ktlint-gradle-plugin = { group = "org.jlleitschuh.gradle", name = "ktlint-gradle", version.ref = "ktlintGradle" }
+# The Licensee Gradle plugin, which runs the license check on every library that the app packages.
+# build-logic compiles against it, and its functional tests inject it into their sample builds.
+licensee-gradle-plugin = { group = "app.cash.licensee", name = "licensee-gradle-plugin", version.ref = "licensee" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlintGradle" }
+licensee = { id = "app.cash.licensee", version.ref = "licensee" }

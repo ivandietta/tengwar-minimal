@@ -21,7 +21,7 @@ See [Build from source](README.md#build-from-source) for what you need. Before o
 Then run the same checks as CI:
 
 ```bash
-./gradlew assembleDebug testDebugUnitTest lintDebug ktlintCheck checkKotlinFormatCoverage checkPermissions checkModuleBoundaries :build-logic:convention:check :build-logic-settings:convention:check
+./gradlew assembleDebug testDebugUnitTest lintDebug ktlintCheck checkKotlinFormatCoverage checkPermissions licensee checkModuleBoundaries :build-logic:convention:check :build-logic-settings:convention:check
 ```
 
 On Windows, use `.\gradlew.bat` in place of `./gradlew`.
