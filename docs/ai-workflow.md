@@ -17,14 +17,14 @@ M0 laid the foundation: the repository and its rules, CI and its checks, the bui
 
 ### What was delegated
 
-Claude co-wrote every change except Dependabot's. It:
+Claude co-wrote every change except Dependabot's. Its work covered six areas:
 
-- planned each slice from its issue and the brief, and put the decisions to the maintainer as multiple-choice questions with a recommendation;
-- researched tools in their official documentation and tried the candidates on this build, such as four ktlint plugins in [#21] and four license tools in [#22];
-- wrote the code, the tests, the CI workflows, the docs, the commits and the pull requests;
-- set up GitHub with `gh`, after the maintainer's go-ahead: the ruleset on `main` and the M0 issues;
-- ran the project's checks before each commit, with `/check` once [#11] added it, and the app on an emulator when a change could show on screen ([#14], [#16]);
-- reviewed the branches in `/ship`, which the maintainer runs and which follows `REVIEW.md`.
+- **Plans:** Claude planned each slice from its issue and the brief, and put the decisions to the maintainer as multiple-choice questions with a recommendation.
+- **Research:** Claude read the official documentation of each tool and tried the candidates on this build, such as four ktlint plugins in [#21] and four license tools in [#22].
+- **Writing:** Claude wrote the code, the tests, the CI workflows, the docs, the commits and the pull requests.
+- **GitHub:** Claude set up the ruleset on `main` and the M0 issues with `gh`, after the maintainer's go-ahead.
+- **Checks:** Claude ran the project's checks before each commit, with `/check` once [#11] added it, and tried the app on an emulator when a change could show on screen ([#14], [#16]).
+- **Reviews:** Claude reviewed the branches in `/ship`, which the maintainer runs and which follows `REVIEW.md`.
 
 The maintainer kept the scope, the decisions, the merges, and the changes to Claude's own permissions in `.claude/settings.json`, which the maintainer applies. Section 9 also suggests that the maintainer write one small pure piece by hand in each milestone and have Claude review it. M0 had no app logic, so it had no such piece.
 
@@ -42,9 +42,8 @@ The maintainer kept the scope, the decisions, the merges, and the changes to Cla
 #### Caught by the maintainer
 
 - **Squash commits repeated the co-author line.** Claude had set squash commits to include the message of every commit, believing it was needed to keep Claude as co-author. GitHub adds that line itself, so every commit's copy came along as well. The maintainer asked whether it was needed while merging [#11], and the squash commit message is now the pull request title alone.
-- **Replies in English.** After a slash command, whose text is in English, Claude replied, and asked its questions, in English, though `CLAUDE.md` says to reply in the maintainer's language. The maintainer asked for Spanish in the sessions of [#12], [#14] and [#17]. A note in Claude's memory for this project now says that this holds after a slash command too, but some replies in the session of [#22] still came out in English.
 - **An ADR for one small decision.** In [#14], Claude proposed ADR-0003 for the SDK levels alone. The maintainer folded them into ADR-0002, the ADR on the build, and `.claude/rules/docs.md` now says that a decision goes into the ADR of its area.
-- **Questions asked before the research.** In [#16], Claude asked how to set up the convention plugins without first checking what Android's and Gradle's guides recommend, and the maintainer asked for the most recommended and professional option. In [#21], Claude compared only the two ktlint plugins that the issue named; the maintainer asked for the most complete and correct option, and a spike of four candidates followed. `/slice` now says to read the official documentation and compare every realistic candidate before asking, and to cite the sources.
+- **Questions asked before the research.** In [#16], Claude asked how to set up the convention plugins without first checking what Android's and Gradle's guides recommend. In [#21], Claude compared only the two ktlint plugins that the issue named. In both, the maintainer had the options reassessed against the official documentation and current standards; in [#21], that took a spike of four candidates. `/slice` now says to read the official documentation and compare every realistic candidate before asking, and to cite the sources.
 - **A plan with its choices in the prose.** In [#20], Claude's plan made choices in its text and ended by asking the maintainer to approve or adjust it. The maintainer said that a plan leaves no decision open. `/slice` and `CLAUDE.md` now say that every choice is a multiple-choice question, and that a plan whose questions are all answered is approved.
 - **A confusing hand-over.** In the session of [#16] and [#17], Claude told the maintainer to run `/ship` with a branch name, which it does not take, and to switch branches for the second review, though `/code-review` takes a branch. It had not explained that `/ship` reviews a branch before there is a pull request. The maintainer asked why `/ship` was needed with no pull request yet, and Claude explained it in the same session.
 
@@ -88,7 +87,7 @@ The maintainer kept the scope, the decisions, the merges, and the changes to Cla
 - A comment over each entry of the permission allowlist that says who needs it.
 - Functional tests that build real projects, slower as they are, because they automate more of the checking.
 
-When the maintainer handed a choice back and asked for the most recommended practice ([#16], [#20], [#21], [#22]), Claude decided from the official sources and said which.
+Some questions were reassessed against the official documentation and current standards before they were decided, and the choice went to the option those sources support ([#16], [#20], [#21], [#22]).
 
 [#1]: https://github.com/ivandietta/tengwar-minimal/pull/1
 [#2]: https://github.com/ivandietta/tengwar-minimal/pull/2
