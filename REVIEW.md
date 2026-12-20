@@ -22,7 +22,7 @@ Report these as Important, however small the change:
 
 Report these as nits:
 
-- A decision in section 5 of the brief that changed without its ADR, or a document that still states the decision it replaced.
+- A decision in section 5 of the brief that changed without the ADR of its area, or a document other than the AI workflow log that still states the decision it replaced.
 - A user-visible change without a line in `CHANGELOG.md`.
 
 ## Do not report

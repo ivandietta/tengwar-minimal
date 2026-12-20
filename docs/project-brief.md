@@ -4,7 +4,7 @@
 
 Last changed: 20 December 2026.
 
-This brief says what we are building, why, and in what order. Each topic lives in one document, and documents state only current decisions: when a decision changes, edit the document that owns it and delete what it replaces. Git history keeps the earlier versions.
+This brief says what we are building, why, and in what order. Each topic lives in one document, and documents state only current decisions: when a decision changes, edit the document that owns it and delete what it replaces. Git history keeps the earlier versions. The [AI workflow log](ai-workflow.md) is the exception: each entry records its milestone as it happened, and is not rewritten when a decision changes.
 
 | Document | Owns |
 |---|---|
@@ -14,6 +14,7 @@ This brief says what we are building, why, and in what order. Each topic lives i
 | [`CLAUDE.md`](../CLAUDE.md) and [`.claude/`](../.claude/) | Commands, working rules, skills and shared permissions for Claude Code |
 | [`REVIEW.md`](../REVIEW.md) | What code review treats as important |
 | [`CONTRIBUTING.md`](../CONTRIBUTING.md) | How issues, branches and pull requests work, and who can contribute code |
+| [AI workflow log](ai-workflow.md) | Per milestone, what was delegated, what Claude got wrong and how it was caught, and what the maintainer decided |
 
 ## 1. Summary
 
@@ -71,7 +72,7 @@ The screen map, navigation and visual spec are in the [design spec](design/READM
 
 ## 5. Technical decisions
 
-The ADRs in `docs/decisions/` hold the context and consequences. A decision without an ADR gets one when it is first implemented, and changing a decision here means editing its ADR.
+The ADRs in `docs/decisions/` hold the context and consequences, one ADR per area. Changing a decision here means editing the ADR of its area. A decision with no ADR yet goes into the ADR of its area when it is first implemented; a new ADR is only for an area that has none, and a decision that its row explains in full needs no ADR.
 
 | Area | Decision | Why |
 |---|---|---|
@@ -134,7 +135,7 @@ The ADRs in `docs/decisions/` hold the context and consequences. A decision with
 | M4 Pause module | v0.4.0 | about 1 week |
 | M5 Polish and launch | v1.0.0 | 1 to 2 weeks |
 
-The figures assume about 10 hours a week from someone who already programs. Re-estimate after M1, when there is real data on pace. Current status: **M0 in progress.**
+The figures assume about 10 hours a week from someone who already programs. Re-estimate after M1, when there is real data on pace. Current status: **M0 done; M1 in progress.**
 
 ### M0 Foundation
 
@@ -147,9 +148,9 @@ The figures assume about 10 hours a week from someone who already programs. Re-e
 - App baseline: minimum SDK 29, the final package name and an empty Home screen.
 - Multi-module structure: `build-logic`, `build-logic-settings` and `:core:design-system`. The other Gradle modules are created by the milestone that gives them content.
 - The Claude Code setup in section 9: `CLAUDE.md`, rules per folder, skills, shared permissions, `REVIEW.md` and the pull request template.
-- The first entry of `docs/ai-workflow.md`.
+- The first entry of [`docs/ai-workflow.md`](ai-workflow.md).
 
-Each item still open is an issue in the M0 milestone on GitHub, with one pull request each.
+M0 is done: [its entry in the AI workflow log](ai-workflow.md#m0-foundation) records how it was built.
 
 **Done when:** CI is green on `main` with every required check, the app installs and shows an empty home screen, and the Claude Code setup is on `main`.
 
@@ -213,7 +214,7 @@ Each item still open is an issue in the M0 milestone on GitHub, with one pull re
 **Loop for each slice of work**
 
 1. Each slice is an issue in its milestone, with acceptance criteria.
-2. In a fresh session, the maintainer runs `/slice <issue>`. Claude reads the issue and this brief, explores the code, and proposes a plan with each open decision as a multiple-choice question. The maintainer edits the plan until it is what they would do.
+2. In a fresh session, the maintainer runs `/slice <issue>`. Claude reads the issue and this brief, explores the code, and proposes a plan that the maintainer edits until it is what they would do. Every choice in it is a multiple-choice question to the maintainer, recommended option first, backed by the official documentation; once every question is answered, the plan is approved.
 3. Claude creates the branch, implements with tests in the same change, runs `/check` and commits.
 4. The maintainer runs `/ship`, which reviews the change with `/code-review`, a reviewer that did not see the conversation, following `REVIEW.md`. Claude fixes the findings the maintainer picks. On this public repository `/ship` only reviews; it does not push.
 5. When the maintainer asks, Claude pushes the branch and opens the pull request, and fixes CI if it fails.
@@ -228,13 +229,13 @@ Each item still open is an issue in the M0 milestone on GitHub, with one pull re
 | `CLAUDE.md` | Commands, global rules and the workflow, loaded in every session. It stays under 200 lines, is pruned as the code starts answering the questions itself, and points to the brief and the design spec by path instead of importing them. |
 | `.claude/rules/` | The naming rule, loaded in every session, and rules for Kotlin code, Gradle modules, docs and GitHub configuration, each loaded only when Claude works on the files it covers. |
 | `.claude/skills/` | `/slice`, `/check` and `/adr`. A procedure becomes a skill once it is stable. |
-| `.claude/settings.json` | Shared permissions. Allowed without asking: the Gradle commands in `CLAUDE.md` and `/check`, exactly as written, `git status`, and read-only `gh` commands; other read-only `git` commands rely on Claude Code's built-in read-only set. Always ask: force pushes, tag pushes, merges and `gh api` calls that write. Refused: Claude's file tools on `local.properties`, `keystore.properties` and keystores, `git tag` and `gh release create`. Hooks only for rules that can have no exceptions. |
+| `.claude/settings.json` | Shared permissions. Allowed without asking: the Gradle commands in `CLAUDE.md` and `/check`, exactly as written, `git status`, and read-only `gh` commands; other read-only `git` commands rely on Claude Code's built-in read-only set. Always ask: force pushes, tag pushes, merges and `gh api` calls that write. Refused: Claude's file tools on `local.properties`, `keystore.properties` and keystores; Claude's file-editing tools on this file, whose changes the maintainer applies; `git tag` and `gh release create`. Hooks only for rules that can have no exceptions. |
 | `REVIEW.md` | What code review treats as Important, what it skips, and the cap on nits. It is read from `main`, so a change to it applies from the next pull request on. |
 | `CLAUDE.local.md`, `.claude/settings.local.json` | Personal preferences. Git-ignored. |
 
 Permission rules are guardrails, not a sandbox. A shell command can still reach a file that the file tools cannot, and an allowed Gradle command runs whatever the build scripts contain, so a change to a build file gets the same review as code.
 
-`docs/ai-workflow.md` is a running log per milestone of what was delegated, what Claude got wrong and how it was caught, and what the maintainer decided. It is the raw material for section 11.
+[`docs/ai-workflow.md`](ai-workflow.md) is a running log per milestone of what was delegated, what Claude got wrong and how it was caught, and what the maintainer decided. It is the raw material for section 11.
 
 ## 10. Releases and distribution
 

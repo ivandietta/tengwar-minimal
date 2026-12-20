@@ -18,7 +18,7 @@ If no issue number was given, ask for one.
    - how it will be verified, including any check on a device or emulator;
    - the docs, ADR and `CHANGELOG.md` updates it needs.
 
-   Put each open decision to the maintainer as a multiple-choice question, with the recommended option first.
-5. **Wait for approval.** Do not edit anything until the maintainer approves the plan.
+   The plan makes no choice in its text: every choice where a reasonable maintainer could pick differently, such as an approach, a tool, a scope or a name, is a multiple-choice question to the maintainer, with the recommended option first, in as many rounds as it takes. For a technical choice, first read the official documentation and compare every realistic candidate, and try them on this build when the documentation does not settle it. The recommended option is the one the sources support, and the question cites them.
+5. **Wait for approval.** Do not edit anything until the plan is approved. Once every question is answered, it is; a plan with no questions waits for the maintainer's go-ahead. When an answer hands the choice back, such as "the most recommended", decide from the official sources, say which, and go on.
 6. **Implement.** With a clean working tree, create the branch from an up-to-date `main` (`git switch main`, `git pull --ff-only`, `git switch -c <branch>`), using the branch the issue names, or `m<N>/<slug>` after the milestone if it names none. Implement with tests in the same change, run `/check`, and commit with Conventional Commits.
 7. **Hand over.** Say that the slice is ready for the maintainer to review with `/ship`. When the maintainer asks, push the branch and open the pull request: the title follows Conventional Commits, and the description follows `.github/pull_request_template.md` and closes #$ARGUMENTS.
