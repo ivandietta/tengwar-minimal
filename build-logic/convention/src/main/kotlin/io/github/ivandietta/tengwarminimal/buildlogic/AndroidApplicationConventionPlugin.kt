@@ -9,8 +9,8 @@ import org.gradle.kotlin.dsl.getByType
 
 /**
  * `tengwar.android.application`: the app module, with the configuration every Android module
- * shares, the checks of the permissions that it and its test APK request, and the check of the
- * licenses of the libraries it packages.
+ * shares, the checks of the permissions that it and its test APK request, and the license check
+ * of every library that it packages.
  */
 class AndroidApplicationConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {

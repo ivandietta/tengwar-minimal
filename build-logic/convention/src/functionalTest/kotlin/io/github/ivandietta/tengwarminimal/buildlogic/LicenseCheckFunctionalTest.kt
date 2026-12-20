@@ -39,7 +39,7 @@ class LicenseCheckFunctionalTest {
     }
 
     @Test
-    fun licensee_libraryDependencyUnderAnotherLicense_fails() {
+    fun licensee_libraryModuleDependencyWithALicenseOutsideTheAllowlist_fails() {
         // The library module's dependency reaches the app's check through the app's own.
         writeSampleBuild(
             appDependencies = listOf(Dependency("apache", "Apache-2.0")),
@@ -56,7 +56,7 @@ class LicenseCheckFunctionalTest {
     }
 
     @Test
-    fun licensee_dependencyWithoutALicense_fails() {
+    fun licensee_dependencyThatDeclaresNoLicense_fails() {
         writeSampleBuild(appDependencies = listOf(Dependency("unlicensed", license = null)))
 
         val result = runLicensee().buildAndFail()

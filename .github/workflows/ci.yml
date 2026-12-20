@@ -53,8 +53,8 @@ jobs:
       - name: Permissions
         run: ./gradlew checkPermissions
 
-      # The license of every library that the app packages, against the allowlist in
-      # build-logic's LicenseCheck.kt (ADR-0002).
+      # Every library that the app packages, against the license allowlist in build-logic's
+      # LicenseCheck.kt (ADR-0002).
       - name: Licenses
         run: ./gradlew licensee
 
