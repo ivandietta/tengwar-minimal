@@ -2,7 +2,7 @@
 
 A minimalist Android launcher: a clock and a text list of apps. Modules you turn on add screen-time stats, a habit tracker and a pause before opening the apps you want to use less.
 
-> **Status:** early development. The project foundation (milestone M0) is in progress, and there is no release to install yet.
+> **Status:** early development. The project foundation (milestone M0) is done, the launcher core and module system (M1) is in progress, and there is no release to install yet.
 
 ## Privacy
 

@@ -135,7 +135,7 @@ The ADRs in `docs/decisions/` hold the context and consequences. A decision with
 | M4 Pause module | v0.4.0 | about 1 week |
 | M5 Polish and launch | v1.0.0 | 1 to 2 weeks |
 
-The figures assume about 10 hours a week from someone who already programs. Re-estimate after M1, when there is real data on pace. Current status: **M0 in progress.**
+The figures assume about 10 hours a week from someone who already programs. Re-estimate after M1, when there is real data on pace. Current status: **M0 done; M1 in progress.**
 
 ### M0 Foundation
 
@@ -150,7 +150,7 @@ The figures assume about 10 hours a week from someone who already programs. Re-e
 - The Claude Code setup in section 9: `CLAUDE.md`, rules per folder, skills, shared permissions, `REVIEW.md` and the pull request template.
 - The first entry of [`docs/ai-workflow.md`](ai-workflow.md).
 
-Each item still open is an issue in the M0 milestone on GitHub, with one pull request each.
+M0 is done: [its entry in the AI workflow log](ai-workflow.md#m0-foundation) records how it was built.
 
 **Done when:** CI is green on `main` with every required check, the app installs and shows an empty home screen, and the Claude Code setup is on `main`.
 
