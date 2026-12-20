@@ -32,7 +32,7 @@ Tengwar Minimal is built by directing an AI coding agent, [Claude Code](https://
 The setup is part of the repository:
 
 - [`CLAUDE.md`](CLAUDE.md): commands, global rules and the workflow, loaded in every session.
-- [`.claude/rules/`](.claude/rules/): rules for Kotlin code, Gradle modules, docs and GitHub configuration, each loaded only when Claude works on the files it covers.
+- [`.claude/rules/`](.claude/rules/): the naming rule, loaded in every session, and rules for Kotlin code, Gradle modules, docs and GitHub configuration, each loaded only when Claude works on the files it covers.
 - [`.claude/skills/`](.claude/skills/): `/slice` plans a change from its issue, `/check` runs the checks and `/adr` writes a decision record.
 - [`.claude/settings.json`](.claude/settings.json): shared permissions.
 - [`REVIEW.md`](REVIEW.md): what code review treats as important here.
