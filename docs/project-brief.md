@@ -72,7 +72,7 @@ The screen map, navigation and visual spec are in the [design spec](design/READM
 
 ## 5. Technical decisions
 
-The ADRs in `docs/decisions/` hold the context and consequences. A decision without an ADR gets one when it is first implemented, and changing a decision here means editing its ADR.
+The ADRs in `docs/decisions/` hold the context and consequences, one ADR per area. Changing a decision here means editing the ADR of its area. A decision with no ADR yet goes into the ADR of its area when it is first implemented; a new ADR is only for an area that has none, and a decision that its row explains in full needs no ADR.
 
 | Area | Decision | Why |
 |---|---|---|
@@ -214,7 +214,7 @@ M0 is done: [its entry in the AI workflow log](ai-workflow.md#m0-foundation) rec
 **Loop for each slice of work**
 
 1. Each slice is an issue in its milestone, with acceptance criteria.
-2. In a fresh session, the maintainer runs `/slice <issue>`. Claude reads the issue and this brief, explores the code, and proposes a plan with each open decision as a multiple-choice question. The maintainer edits the plan until it is what they would do.
+2. In a fresh session, the maintainer runs `/slice <issue>`. Claude reads the issue and this brief, explores the code, and proposes a plan that the maintainer edits until it is what they would do. Every choice in it is a multiple-choice question to the maintainer, recommended option first, backed by the official documentation; once every question is answered, the plan is approved.
 3. Claude creates the branch, implements with tests in the same change, runs `/check` and commits.
 4. The maintainer runs `/ship`, which reviews the change with `/code-review`, a reviewer that did not see the conversation, following `REVIEW.md`. Claude fixes the findings the maintainer picks. On this public repository `/ship` only reviews; it does not push.
 5. When the maintainer asks, Claude pushes the branch and opens the pull request, and fixes CI if it fails.

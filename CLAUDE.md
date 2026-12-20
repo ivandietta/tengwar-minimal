@@ -39,7 +39,7 @@ Before saying a task is done, run `/check` and show its result.
 ## Workflow
 
 - Work arrives as GitHub issues, one slice of a milestone each, and the maintainer starts one with `/slice <issue>`.
-- For anything beyond a small fix, propose a plan and wait for approval before editing. Put open decisions to the maintainer as multiple-choice questions, with the recommended option first.
+- For anything beyond a small fix, propose a plan and wait for approval before editing. Every choice in it is a multiple-choice question to the maintainer, recommended option first, backed by the official documentation; once every question is answered, the plan is approved.
 - One slice per branch and pull request. Every pull request meets the quality bar in section 8 of the brief. When a change needs a manual check on a device, say so.
 - Commits follow Conventional Commits. Pull requests are squash-merged, so the pull request title becomes the commit on `main` and follows them too. Descriptions follow `.github/pull_request_template.md`.
 - The maintainer reviews each slice with `/ship` before it is pushed. Here `/ship` only reviews: it does not push to a public repository. Push the branch and open the pull request when the maintainer asks. Never merge, and never push to `main`.
