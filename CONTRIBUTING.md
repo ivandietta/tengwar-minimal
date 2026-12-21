@@ -7,7 +7,7 @@ Tengwar Minimal is a solo project for now. Issues are welcome: bug reports, idea
 - **Milestones and issues.** The roadmap is in [section 7 of the brief](docs/project-brief.md#7-roadmap). Each milestone is a GitHub milestone, and each slice of it is an issue with acceptance criteria.
 - **One slice per branch and pull request.** Branches are named after their milestone, such as `m1/app-list`.
 - **Pull request titles follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/)**, such as `feat(home): show pinned apps`. Pull requests are squash-merged, so the title becomes the commit on `main`. The "PR title" check requires the form `type(scope)!: description`: the type is one of `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore` or `revert`, and the scope (lowercase letters, digits and hyphens) and the `!` are optional.
-- **`main` is protected.** Changes arrive only through pull requests whose required checks are green and up to date with `main`, and the history stays linear.
+- **`main` is protected** by a ruleset, for everyone: changes arrive only through squash-merged pull requests whose required checks, "Build, test and check" and "PR title", are green and up to date with `main`, so the history stays linear. The ruleset names those checks by job name, so renaming one of the jobs blocks every merge until the ruleset is updated.
 - **Descriptions follow the [pull request template](.github/pull_request_template.md):** what changed, why, how it was verified, and the issue it closes.
 
 ## Build and check

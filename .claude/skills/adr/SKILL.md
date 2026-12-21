@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 An ADR records a decision the maintainer has already made. If the decision is not settled in this conversation, put the options to the maintainer as a multiple-choice question first.
 
-Each ADR covers one area (`.claude/rules/docs.md`). If an existing ADR covers the decision's area, as ADR-0002 covers the build, or if its row in section 5 of the brief explains it in full, ask the maintainer first, as a multiple-choice question: editing that ADR, or keeping the row alone, is the recommended option, and a new ADR the last one. Go on only if they choose a new ADR.
+Each ADR covers one area (brief, section 5). If an existing ADR covers the decision's area, as ADR-0002 covers the build, or if its row in section 5 of the brief explains it in full, ask the maintainer first, as a multiple-choice question: editing that ADR, or keeping the row alone, is the recommended option, and a new ADR the last one. Go on only if they choose a new ADR.
 
 1. Take the next number after the highest one in `docs/decisions/`, with four digits.
 2. Copy `docs/decisions/0000-template.md` to `docs/decisions/<number>-<short-kebab-case-title>.md` and fill it in: the context, the decision stated as current fact, and its consequences. Set "Last changed" to today's date.

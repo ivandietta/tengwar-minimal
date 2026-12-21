@@ -1,6 +1,6 @@
 # 0001. Core and modules
 
-Last changed: 2026-12-18
+Last changed: 2026-12-20
 
 ## Context
 
@@ -21,7 +21,7 @@ Tengwar Minimal ships three features in v1 (screen time, habits and a pause befo
 | `:core:modules-api` | The extension points |
 | `:modules:<name>` | One per module, including the platform wrappers only that module uses |
 | `build-logic` | Convention plugins shared by every Gradle module |
-| `build-logic-settings` | The settings plugin, which applies the module boundary check to every Gradle module |
+| `build-logic-settings` | The settings plugin, which adds the module boundary and ktlint coverage checks to every Gradle project |
 
 A module depends only on `:core:*`: never on another module, and never on `:app`. A `:core:*` library depends only on other `:core:*` libraries.
 
@@ -38,7 +38,7 @@ A module depends only on `:core:*`: never on another module, and never on `:app`
 ## Consequences
 
 - A new module is a new Gradle module plus its bindings; the core does not change.
-- The build enforces the boundaries, at the cost of more build configuration from M0 on. Separate Gradle modules hold each one's code to the dependencies it declares, and `checkModuleBoundaries` fails when a declaration, in any configuration, tests included, crosses a boundary (ADR-0002).
+- The build enforces the boundaries, at the cost of more build configuration: each Gradle module compiles only against what it declares, and `checkModuleBoundaries` fails on a declaration that crosses a boundary (ADR-0002).
 - The contract is internal, so it can change between versions without breaking anyone. A companion app would need a bridge of its own.
 - Each module's database has its own migrations, tests, export and backup rule.
 - M1 grows: the module registry, the Modules group in Settings and the onboarding step that chooses modules.

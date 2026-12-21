@@ -125,6 +125,10 @@ private fun readMergedManifest(manifest: File): Set<String> = try {
  * and which `check` depends on: a [PermissionCheck] for each variant of the app, against the
  * module's allowed-permissions.txt, and a [TestApkPermissionCheck] for each test APK, in the app
  * and in every library.
+ *
+ * The test APKs come from the public variant API (`deviceTests`). Its reference says that test
+ * components have no merged manifest artifact, yet AGP 9.5.3 provides one: if an update drops it,
+ * the functional tests fail in that update's pull request.
  */
 internal fun <VariantT : Variant> Project.configurePermissionChecks(
     androidComponents: AndroidComponentsExtension<*, *, VariantT>,
