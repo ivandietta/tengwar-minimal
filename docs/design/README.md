@@ -13,8 +13,9 @@ How Tengwar Minimal looks and behaves: tokens, components, screens, copy and acc
 
 - **Home:** large clock and date at the top, the cards of the modules that are on, and pinned apps as large text at the bottom, within thumb reach. The card order is fixed.
 - **Palette:** Mono, light and dark, following the system theme. No dynamic color.
-- **Type:** Inter, bundled in the APK with its license text, once it is approved as a dependency. No downloadable fonts: the Google Fonts provider depends on Google Play services.
-- **Icons:** for the UI only (back, add, arrows, chevrons, the pause mark). One monochrome line set, 24 dp, about 1.75 dp stroke, round caps and joins. Proposed set: Material Symbols Rounded, imported as vector drawables, once it is approved as a dependency.
+- **Type:** Inter, bundled in the APK with its license text (OFL-1.1). No downloadable fonts: the Google Fonts provider depends on Google Play services.
+- **Icons:** for the UI only (back, add, arrows, chevrons, the pause mark). The app's own line glyphs, drawn as vector drawables: monochrome, 24 dp, about 1.75 dp stroke, round caps and joins. No icon set.
+- **App icon:** the maintainer's mark, one open stroke on a 4 × 4 grid that ends in a solid node, in Mono. Adaptive, with a monochrome layer for themed icons. M5 reviews it with the rest of the brand.
 - **Edge to edge:** the app draws behind the system bars. Pad with window insets; the top offsets in the frames include the status bar and must not be hard-coded.
 
 ## 2. Tokens
@@ -122,6 +123,7 @@ Top to bottom: clock, date, module cards, flexible space, pinned apps, gesture h
 - Cards, in this order: Screen time (screen time and unlocks), then Habits. A module that is off shows no card and leaves no placeholder.
 - Swipe up opens All apps. Swipe right opens Habits, which sits to the left of Home, while the module is on. The Home button returns to Home's main page; Back on Home does nothing.
 - Tapping the clock opens the alarms in the clock app, and tapping the date opens the calendar. A long press on empty space opens Settings.
+- A long press on a pinned app opens its menu (4.2), with Move up and Move down added.
 - TalkBack: Home always offers the actions "All apps", "Habits" (while that module is on) and "Settings".
 - Screen time on, without usage access (`home-no-access.png`): one line, "Screen time is off · Turn on"; "Turn on" opens the usage-access step. Never a notification.
 - Habits on, with no habits yet: one line, "No habits yet · Add one".
@@ -165,7 +167,7 @@ Top to bottom: clock, date, module cards, flexible space, pinned apps, gesture h
 ### 4.6 Settings (`settings.png`, wireframe)
 
 Grouped rows, 50 dp tall, with the label on the left and the value on the right. A module's group shows only while the module is on.
-- **Home:** Default home app [the current default]; Pinned apps [5 of 5].
+- **Home:** Default home app [the current default]; Pinned apps [5 of 5], which opens the list of pinned apps, each with Unpin, Move up and Move down.
 - **Modules:** Screen time, Habits and Pause, each with an on/off switch.
 - **Screen time:** Usage access [On]; How screen time is counted [›].
 - **Pause before opening:** Apps with a pause [Instagram, YouTube]; Countdown [5 s]; then the text "The pause only works when you open an app from Tengwar. Apps opened from a notification, recent apps or another app open right away."

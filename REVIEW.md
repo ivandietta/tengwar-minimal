@@ -7,7 +7,7 @@ What code review, by `/code-review` or by a person, should flag in this reposito
 Report these as Important, however small the change:
 
 - **Network.** A library that needs the network, even one whose manifest leaves out `INTERNET`, or analytics, crash reporting, ads or Google Play services (principle 1).
-- **Access.** A permission or special access requested outside the module that needs it, requested before the user turns that module on, or a module that breaks instead of degrading without it. Any special access other than usage access without an ADR (principle 2).
+- **Access.** A runtime permission or special access in the core, one that a module requests before the user turns it on, or a module that breaks instead of degrading without it. Any special access other than usage access without an ADR (principle 2).
 - **New permissions.** Any entry added to `app/allowed-permissions.txt`. Say what the permission allows and who needs it, so the maintainer decides on it.
 - **New licenses.** Any license, or exception for one library, added to the license allowlist in `LicenseCheck.kt`. Say what the license asks of the app, such as keeping notices or sharing changes, and whether GPL-3.0 code can include it, so the maintainer decides on it.
 - **Module boundaries.** Core code that refers to a specific module, data that crosses modules outside the extension points, or a project dependency across a boundary that a `withDependencies` or `defaultDependencies` action adds, which the boundary check does not see (ADR-0001).

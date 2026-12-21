@@ -40,8 +40,8 @@ The bet: usage numbers and habits work better on the screen you see every time y
 ## 2. Principles
 
 1. **Local only.** No accounts and no network. The app never declares `android.permission.INTERNET`, and CI enforces it. Anything that needs the network belongs in a separate app.
-2. **Least access.** The core needs no special access. Each module asks for the access it needs only when the user turns it on, and still works, in reduced form, without it. Special access (usage access, Accessibility, notification access) is allowed for the modules that need it, each one covered by an ADR before it is added. In v1, only Screen time uses one: usage access.
-3. **Calm.** Text first. Where icons appear, they are monochrome line glyphs from one set. No app icon artwork, no badges, and no notifications asking the user to come back.
+2. **Least access.** The core requests no runtime permission and no special access, only the install-time permissions that its own features need, such as the one to uninstall an app. A signature permission that a library defines for the app's own components, such as androidx.core's, gives no access, so the core may request it too. Each module asks for the access it needs only when the user turns it on, and still works, in reduced form, without it. Special access (usage access, Accessibility, notification access) is allowed for the modules that need it, each one covered by an ADR before it is added. In v1, only Screen time uses one: usage access.
+3. **Calm.** Text first. Where icons appear, they are monochrome line glyphs in one style, drawn for this app. No app icon artwork, no badges, and no notifications asking the user to come back.
 4. **Honest numbers.** How screen time and habit rates are calculated is written down in section 6 and unit-tested. Where our number can differ from the system's, we say why.
 5. **Original and readable.** Written from scratch, with conventional solutions over clever ones. The maintainer can explain every change that is merged.
 
@@ -81,8 +81,9 @@ The ADRs in `docs/decisions/` hold the context and consequences, one per area, a
 | Architecture | A core plus modules the user turns on, one Gradle module each, plugged in through extension points; Home cards are data that the core draws ([ADR-0001](decisions/0001-core-and-modules.md)) | New modules arrive without changing the core, and a failing module cannot take Home down. |
 | State | ViewModel and StateFlow, unidirectional data flow, coroutines and Flow | Conventional and easy to test. |
 | Dependency injection | Hilt, with multibindings for the extension points | The standard on Android. |
+| Navigation | Navigation 3: one back stack that the app owns as state, and each module adds its screens as entry builders bound into a Hilt set | Built for Compose, and its official guide to modular apps adds screens this way, so the core never refers to a module. |
 | Persistence | One Room database and one DataStore per module ([ADR-0001](decisions/0001-core-and-modules.md)) | Each module's data is migrated, exported and cleared on its own. |
-| Backup | App data is excluded from cloud backup; device-to-device transfer is kept. Export and import (M5) cover the rest | Data leaves the phone only when the user moves it. |
+| Backup | App data is excluded from cloud backup; device-to-device transfer is kept. Export and import (M6) cover the rest | Data leaves the phone only when the user moves it. |
 | Background work | WorkManager for the daily usage snapshot, plus a catch-up whenever the launcher comes to the foreground | Background jobs can be delayed; a launcher is in the foreground many times a day. |
 | Platform access | Behind small interfaces: installed apps (`LauncherApps`), usage events (`UsageStatsManager`), clock and time zone | Keeps aggregation and date logic testable on the JVM. |
 | App visibility | `<queries>` with a `MAIN`/`LAUNCHER` intent; no `QUERY_ALL_PACKAGES` | The least package visibility that lists every launchable app. |
@@ -133,7 +134,8 @@ The ADRs in `docs/decisions/` hold the context and consequences, one per area, a
 | M2 Screen time module | v0.2.0 | about 3 weeks |
 | M3 Habits module | v0.3.0 | 4 to 5 weeks |
 | M4 Pause module | v0.4.0 | about 1 week |
-| M5 Polish and launch | v1.0.0 | 1 to 2 weeks |
+| M5 Brand and design | v0.5.0 | estimated after M1 |
+| M6 Polish and launch | v1.0.0 | 1 to 2 weeks |
 
 The figures assume about 10 hours a week from someone who already programs. Re-estimate after M1, when there is real data on pace. Current status: **M0 done; M1 in progress.**
 
@@ -143,13 +145,18 @@ Done: [its entry in the AI workflow log](ai-workflow.md#m0-foundation) records w
 
 ### M1 Launcher core and module system → v0.1.0
 
-- Registers as a home app; onboarding asks to make it the default.
-- Home and All apps as the design spec describes, with pin, unpin and reorder. The app list reacts to installs and removals, and pressing Home returns to the main page.
-- Module system: the extension points in `:core:modules-api`, the module registry, the Modules group in Settings and the onboarding step that chooses modules.
-- Design system: the Mono light and dark tokens, the type scale and the UI icons.
-- Backup rules (section 5) and the Settings screen.
+Its slices are issues #26 to #39 in the [M1 milestone](https://github.com/ivandietta/tengwar-minimal/milestone/2).
 
-**Done when:** the maintainer has used it as the only launcher for a week without switching back, and the manual test checklist for home behaviour passes on one physical device and one emulator.
+- Design system: the Mono light and dark tokens, the type scale in Inter, the app's own UI icons, and the app icon.
+- A home app that onboarding makes the default, and that returns to Home's main page when Home is pressed.
+- Home as the design spec describes: the clock and date, which open the alarms and the calendar, and up to five pinned apps that can be reordered.
+- All apps: every launchable app, kept current through installs, removals and updates, with search and each app's menu (Pin, App info, Uninstall).
+- Module system: the extension points in `:core:modules-api`, the module registry, and Home cards drawn from their models.
+- Settings, with the Modules group, the open-source licenses screen, and onboarding with the step that chooses modules.
+- Backup rules (section 5).
+- The release workflow: a pushed tag makes CI build, sign and publish the release (section 10).
+
+**Done when:** the maintainer has used it as the only launcher for a week without switching back; `docs/manual-tests.md` passes on the maintainer's phone and on an API 29 emulator; CI is green on `main`; the release workflow has published v0.1.0; and the AI workflow log has the M1 entry.
 
 ### M2 Screen time module → v0.2.0
 
@@ -170,11 +177,18 @@ Done: [its entry in the AI workflow log](ai-workflow.md#m0-foundation) records w
 
 **Done when:** the flow passes a Compose UI test, and a flagged app cannot be opened from this launcher without passing the pause.
 
-### M5 Polish and launch → v1.0.0
+### M5 Brand and design → v0.5.0
+
+- Brand: check whether the name works for a store listing (section 12), then review the name, the app icon, the palette and the type together.
+- A design review of every screen, applied through the design system's tokens and components.
+- Planned in detail, and its effort estimated, when it starts.
+
+**Done when:** the maintainer has approved the brand and the design, and every screen uses them.
+
+### M6 Polish and launch → v1.0.0
 
 - Complete onboarding. Accessibility pass: TalkBack, large fonts, contrast, 48 dp touch targets.
 - Export and import of each module's data to a file.
-- Signed release built by CI from a tag; APK and SHA-256 checksum attached to the GitHub Release.
 - Final README (section 11) and `docs/ai-workflow.md`.
 - Developer verification handled (section 10).
 
@@ -184,12 +198,13 @@ Done: [its entry in the AI workflow log](ai-workflow.md#m0-foundation) records w
 
 - Modules: Gym, Next event (calendar), Steps, Wind down, and strong blocking, a module that uses Accessibility to also catch launches from notifications, recents and other apps. Strong blocking starts with a research spike on what it catches and what Google Play requires.
 - Home: rearranging, resizing and configuring cards; glyphs on pinned apps; more palettes; an onboarding that turns modules on from the user's goals.
+- Private space (Android 15 and later): listing its apps needs the `ACCESS_HIDDEN_PROFILES` permission and the home role.
 - Google Play listing (new personal developer accounts need a closed test with 12 testers for 14 days) and F-Droid.
 - Spanish translation, widgets, notification filtering.
 
 ## 8. Quality bar
 
-- **Tests where the logic is.** Usage aggregation, habit math and date handling have unit tests in the same pull request as the code. Each module's database has DAO and migration tests. Each module has at least one Compose UI test for its main flow.
+- **Tests where the logic is.** Usage aggregation, habit math and date handling have unit tests in the same pull request as the code. Each module's database has DAO and migration tests. Each module has at least one Compose UI test for its main flow. Compose UI tests run on Robolectric with the unit tests, so CI runs them on every pull request; what needs the real system UI is checked on a device.
 - **CI is the gate.** Nothing merges with a red build: the ruleset on `main` requires the checks of every pull request, for everyone ([CONTRIBUTING.md](../CONTRIBUTING.md)).
 - **Small changes.** One slice of a milestone per issue, branch and pull request, reviewable in one sitting, with the title and description that [CONTRIBUTING.md](../CONTRIBUTING.md) asks for.
 - **Manual checks are written down.** Anything that needs a device (default home, usage access, package events, gestures) has steps in `docs/manual-tests.md`.
@@ -207,7 +222,7 @@ Done: [its entry in the AI workflow log](ai-workflow.md#m0-foundation) records w
 5. When the maintainer asks, Claude pushes the branch, opens the pull request and fixes CI if it fails.
 6. The maintainer reads the whole diff, tries the build on a device when the change needs it, and squash-merges.
 
-**Ownership.** The maintainer decides scope, approves plans and merges. Suggested practice: in each milestone, the maintainer writes one small pure piece by hand (a function and its tests) and asks Claude to review it, instead of the other way around.
+**Ownership.** The maintainer decides scope, approves plans and merges.
 
 **Claude Code setup.** Shared configuration lives in the repository and is reviewed like code; personal configuration stays out. A rule that must always hold is enforced by CI, the ruleset on `main` or a permission rule, not only written down.
 
@@ -228,7 +243,7 @@ The [AI workflow log](ai-workflow.md) is the raw material for section 11.
 
 - **Channel:** GitHub Releases. Pre-releases for v0.x, a full release for v1.0.0.
 - **Versioning:** semantic versions, a `versionCode` that always increases, and a `CHANGELOG.md` with user-visible changes.
-- **Signing:** one release keystore, created once, kept out of the repository and backed up in two places. If it is lost, existing installs cannot be updated. CI signs from repository secrets.
+- **Signing:** one release keystore, created once, kept out of the repository and backed up in two places. If it is lost, existing installs cannot be updated. From v0.1.0, a pushed tag makes CI build the release, sign it from repository secrets and publish it with its SHA-256 checksum.
 - **Application ID:** permanent in practice. Changing it makes Android treat the app as a different one.
 - **Developer verification:** [Google's developer verification](https://support.google.com/android-developer-console/answer/16561738) is rolling out from September 2026 and is planned to cover every app on certified devices worldwide in 2027, sideloaded ones included; an APK from an unverified developer then needs a one-time "advanced flow" or ADB to install. A limited-distribution account is free (up to 20 devices) and a full one costs US$25; check the rules again before v1.0.0 (section 12).
 
@@ -260,14 +275,12 @@ Only what is still undecided. When a question is closed, move the answer to the 
 
 | Question | Needed by | Proposal |
 |---|---|---|
-| Navigation library | M1 | — |
-| Bundling Inter and Material Symbols Rounded, with their license texts | M1 | Yes: both licenses allow it. |
-| Design tokens still missing (subtle fill, divider, grouped-list surface, disabled text) and type styles for the 40, 120, 32, 20 and 12 sp text, including a light weight | Before the M2 to M4 screens | — |
+| Design tokens still missing (subtle fill, divider, grouped-list surface, disabled text) and type styles for the 40, 120, 32, 20 and 12 sp text, including a light weight | M1 (#26) for the ones its screens use; the M2 to M4 screens for the rest | — |
 | Does this launcher's own foreground time count as screen time? | M2 | No: report time spent in other apps. |
 | How an amount is entered from Home; whether the period in progress counts toward the rate; how an amount habit shows met versus partial without relying on color alone | M3 | — |
 | Developer verification account type | Before v1.0.0 | Limited distribution while testing; decide on full distribution for the public release. |
 | How the app is offered on Google Play: free, paid, or with paid modules. In-app purchases need Google's Play Billing Library, which is not open source (section 5); a paid app needs no library | Before a Google Play listing | — |
-| Whether the name works for a store listing: "Tengwar" is the name of the script Tolkien invented, so check for trademark conflicts first | Before a Google Play listing | — |
+| Whether the name works for a store listing: "Tengwar" is the name of the script Tolkien invented, so check for trademark conflicts first | M5 | — |
 | Language of the LinkedIn posts: Spanish, English or both | First post | Maintainer's call. |
 
 ## 13. Risks
