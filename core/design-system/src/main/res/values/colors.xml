@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The Mono colors that XML needs before Compose draws: the window background and the splash
+    screen mark. They repeat two roles of Color.kt, light here and dark in values-night, and
+    XmlColorsTest fails when the two differ.
+-->
+<resources>
+    <color name="tengwar_background">#F2F2F2</color>
+    <color name="tengwar_on_background">#0D0D0D</color>
+</resources>

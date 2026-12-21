@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    On Android 12 and later, the system splash screen. Its background is the window background,
+    and its icon is the bare mark in the theme's text color, so it follows light and dark.
+-->
+<resources>
+
+    <style name="Theme.TengwarMinimal" parent="Base.Theme.TengwarMinimal">
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_mark</item>
+    </style>
+</resources>

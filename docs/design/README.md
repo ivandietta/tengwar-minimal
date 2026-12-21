@@ -13,9 +13,10 @@ How Tengwar Minimal looks and behaves: tokens, components, screens, copy and acc
 
 - **Home:** large clock and date at the top, the cards of the modules that are on, and pinned apps as large text at the bottom, within thumb reach. The card order is fixed.
 - **Palette:** Mono, light and dark, following the system theme. No dynamic color.
-- **Type:** Inter, bundled in the APK with its license text (OFL-1.1). No downloadable fonts: the Google Fonts provider depends on Google Play services.
+- **Type:** Inter, bundled in the APK as its variable font, with its license text (OFL-1.1). No downloadable fonts: the Google Fonts provider depends on Google Play services.
 - **Icons:** for the UI only (back, add, arrows, chevrons, the pause mark). The app's own line glyphs, drawn as vector drawables: monochrome, 24 dp, about 1.75 dp stroke, round caps and joins. No icon set.
-- **App icon:** the maintainer's mark, one open stroke on a 4 × 4 grid that ends in a solid node, in Mono. Adaptive, with a monochrome layer for themed icons. M5 reviews it with the rest of the brand.
+- **App icon:** the maintainer's mark, one open stroke on a 4 × 4 grid that ends in a solid node, in Mono: #F2F2F2 on #0D0D0D in both themes, 48 dp wide inside the 66 dp safe zone. Adaptive, with a monochrome layer for themed icons. M5 reviews it with the rest of the brand.
+- **Launch:** the window and the splash screen fill with `background`, so the app opens without a flash. From Android 12 the splash screen shows the bare mark in `onBackground`.
 - **Edge to edge:** the app draws behind the system bars. Pad with window insets; the top offsets in the frames include the status bar and must not be hard-coded.
 
 ## 2. Tokens
@@ -28,6 +29,8 @@ How Tengwar Minimal looks and behaves: tokens, components, screens, copy and acc
 | `onBackground` | Small text on the background (weekday, body text) and the fill of primary buttons |
 | `display` | Large text on the background: the clock and pinned app names |
 | `muted` | Secondary text on the background (date, hints) and the pause mark |
+| `disabled` | Text of a control that can't be used yet, such as "Open anyway in 3 s" |
+| `groupSurface` | Groups of rows in Settings |
 | `card1`, `onCard1`, `card1Muted` | Screen time card: fill, value, label |
 | `card2`, `onCard2`, `card2Muted` | Unlocks card |
 | `card3`, `onCard3`, `card3Muted` | Habits card |
@@ -42,6 +45,8 @@ Primary buttons (Pause, onboarding) are filled with `onBackground` and use `back
 | `background` | #F2F2F2 | #000000 |
 | `onBackground`, `display` | #0D0D0D | #FFFFFF |
 | `muted` | #666666 | #A3A3A3 |
+| `disabled` | #8A8A8A | #6B6B6B |
+| `groupSurface` | #FFFFFF | #161616 |
 | `card1`, `card2`, `card3` | #FFFFFF | #161616 |
 | `onCard1`, `onCard2`, `onCard3` | #0D0D0D | #FFFFFF |
 | `card1Muted`, `card2Muted`, `card3Muted` | #666666 | #A3A3A3 |
@@ -54,6 +59,9 @@ Primary buttons (Pause, onboarding) are filled with `onBackground` and use `back
 - Small text: at least 4.5:1 against what is behind it.
 - Large text (24 sp and up, or 18.66 sp bold and up; here the clock and pinned app names): at least 3:1.
 - Bars, outlines and habit squares: at least 3:1 against their card.
+- Disabled text: at least 3:1 against what is behind it. WCAG exempts the text of inactive controls; this keeps it legible.
+
+A unit test in `:core:design-system` checks every pair. Lists have no divider color: rows are set apart by spacing and by `groupSurface`.
 
 ### 2.2 Type scale (Inter)
 
@@ -70,6 +78,11 @@ Primary buttons (Pause, onboarding) are filled with `onBackground` and use `back
 | screenTitle | 22 / 28 sp | 600 | 0 | Titles of secondary screens |
 | body | 16 / 24 sp | 400 | 0 | Body text, list rows |
 | supporting | 14 / 20 sp | 400 | 0 | Secondary text in lists |
+| onboardingTitle | 32 / 40 sp | 600 | −0.5 sp | Onboarding step titles |
+| appListItem | 20 / 28 sp | 400 | 0 | Rows of All apps |
+| tag | 12 / 16 sp | 500 | 0 | The "Work" tag |
+
+Inter's optical size (the variable font's `opsz` axis, 14 to 32) follows the text size, as CSS's `font-optical-sizing: auto` does: large text such as the clock gets Inter's display design.
 
 The canvas uses fixed card heights. In code, use minimum heights and let text wrap or ellipsize, so the largest font scale still fits.
 
@@ -166,7 +179,7 @@ Top to bottom: clock, date, module cards, flexible space, pinned apps, gesture h
 
 ### 4.6 Settings (`settings.png`, wireframe)
 
-Grouped rows, 50 dp tall, with the label on the left and the value on the right. A module's group shows only while the module is on.
+Grouped rows on `groupSurface`, 50 dp tall, with the label on the left and the value on the right. A module's group shows only while the module is on.
 - **Home:** Default home app [the current default]; Pinned apps [5 of 5], which opens the list of pinned apps, each with Unpin, Move up and Move down.
 - **Modules:** Screen time, Habits and Pause, each with an on/off switch.
 - **Screen time:** Usage access [On]; How screen time is counted [›].
