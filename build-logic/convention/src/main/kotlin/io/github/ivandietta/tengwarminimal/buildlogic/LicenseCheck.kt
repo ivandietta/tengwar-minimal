@@ -17,6 +17,10 @@ import org.gradle.kotlin.dsl.configure
  * A license, or an exception for one library, is added here only after the maintainer reviews it,
  * with the reason next to it: a comment above its `allow`, or the `because` of its
  * `allowDependency` or `allowUrl`.
+ *
+ * Licensee 1.14.1, from October 2025, declares Gradle 8.12 as its minimum and passes on this
+ * build's Gradle 9 and AGP 9; its next release will require Gradle 9. If a Gradle or AGP update
+ * breaks it, the functional tests of the license check fail in that update's pull request.
  */
 internal fun Project.configureLicenseCheck() {
     pluginManager.apply("app.cash.licensee")

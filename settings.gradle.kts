@@ -16,7 +16,7 @@ pluginManagement {
     }
 }
 plugins {
-    // Applies the module boundary check to every project (ADR-0001).
+    // Adds the module boundary and ktlint coverage checks to every project (ADR-0002).
     id("tengwar.settings")
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }

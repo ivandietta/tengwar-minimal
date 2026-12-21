@@ -1,19 +1,19 @@
 # AI workflow log
 
-This is a running log per milestone of what was delegated, what Claude got wrong and how it was caught, and what the maintainer decided. [Section 9 of the brief](project-brief.md#9-working-with-claude-code) describes the workflow, and the log is the raw material for the [showcase](project-brief.md#11-showcase-plan).
+A running log, per milestone, of what was delegated, what Claude got wrong and how it was caught, and what the maintainer decided. [Section 9 of the brief](project-brief.md#9-working-with-claude-code) describes the workflow, and the log is the raw material for the [showcase](project-brief.md#11-showcase-plan).
 
-Each milestone gets an entry when it closes. Claude drafts it from the pull requests, their reviews and the session transcripts, and the maintainer writes or edits the part on their decisions. The log is the exception to the rule that documents state only current decisions: each entry records its milestone as it happened, and is not rewritten when a decision changes.
+Each milestone gets an entry when it closes: Claude drafts it from the pull requests, their reviews and the session transcripts, and the maintainer writes or edits the part on their decisions. Unlike the other documents, the log is not limited to current decisions: each entry records its milestone as it happened, and is not rewritten when a decision changes.
 
 ## M0 Foundation
 
-M0 laid the foundation: the repository and its rules, CI and its checks, the build logic, the app baseline and the Claude Code setup ([section 7 of the brief](project-brief.md#m0-foundation)). It ran from 11 November to 20 December 2026, with work on six of those days. Claude Code, in its desktop app with Claude Opus 5.5, did the work; the maintainer set the scope, made the decisions and merged every pull request.
+M0 laid the foundation ([section 7 of the brief](project-brief.md#7-roadmap)): the repository and its rules, CI and its checks, the build logic, the app baseline and the Claude Code setup. It ran from 11 November to 20 December 2026, with work on six of those days. Claude Code, in its desktop app with Claude Opus 5.5, did the work; the maintainer set the scope, made the decisions and merged every pull request.
 
 - **Pull requests:** 13 merged, 12 written with Claude and one from Dependabot ([#15]). Dependabot closed another, [#13], after [#14] made the same updates.
 - **Issues:** 8, [#3] to [#10], one per slice.
 - **Claude Code sessions:** 8. The first, for [#1], [#2] and [#11], ran so long that it was summarized four times. After it, each slice got a fresh session, as section 9 says.
 - **Tests:** 60, all in the build logic: 40 unit tests and 20 functional tests that build sample projects. The app has no logic yet, and no tests.
 - **Local reviews:** 10, on 9 pull requests: `/code-review` on [#1], and `/ship` on the others, twice on [#20]. [#2] came before the review step, and [#18] and [#19] skipped it.
-- **CI:** it caught no mistake of Claude's. Its only failed runs were the title check in [#12], failed on purpose with the issue's title to show that it works, and Dependabot's [#13], which needed the compile SDK that [#14] set.
+- **CI:** caught no mistake of Claude's. Its only failed runs were the title check in [#12], failed on purpose with the issue's title to show that it works, and Dependabot's [#13], which needed the compile SDK that [#14] set.
 
 ### What was delegated
 
@@ -26,7 +26,7 @@ Claude co-wrote every change except Dependabot's. Its work covered six areas:
 - **Checks:** Claude ran the project's checks before each commit, with `/check` once [#11] added it, and tried the app on an emulator when a change could show on screen ([#14], [#16]).
 - **Reviews:** Claude reviewed the branches in `/ship`, which the maintainer runs and which follows `REVIEW.md`.
 
-The maintainer kept the scope, the decisions, the merges, and the changes to Claude's own permissions in `.claude/settings.json`, which the maintainer applies. Section 9 also suggests that the maintainer write one small pure piece by hand in each milestone and have Claude review it. M0 had no app logic, so it had no such piece.
+The maintainer kept the scope, the decisions, the merges, and the changes to Claude's own permissions in `.claude/settings.json`. Section 9 then also suggested that the maintainer write one small pure piece by hand in each milestone and have Claude review it; M0 had no app logic, so it had no such piece.
 
 ### What Claude got wrong, and how it was caught
 
@@ -37,7 +37,7 @@ The maintainer kept the scope, the decisions, the merges, and the changes to Cla
 - **[#12]: the title pattern was tested only on Claude's machine.** After `/ship`, the CI job tests it against 29 titles on every run.
 - **[#20]: two checks missed cases that the docs said they covered.** The module boundary check missed dependencies added lazily, through a provider, with `addLater` or in a JVM test suite; it now reads them once the build files and plugins have run. The permission check skipped the test APKs, though the README and `REVIEW.md` said it checked them; they are now checked for `INTERNET` and `QUERY_ALL_PACKAGES`. A second `/ship` found that the access rule in `CLAUDE.md` forbade the signature permission of androidx.core that the permission allowlist allows, and that section 7 of the brief left out `build-logic-settings`.
 - **[#21]: the docs and the setup lagged behind the code.** ADR-0002, the brief and a version catalog comment still described the build before ktlint, `/check` formatted files without naming them, and `.claude/settings.json` did not allow the new `/check` command. `/ship` also flagged that CI now runs code from the Gradle Plugin Portal and Maven Central, which ADR-0002 now records.
-- **[#22]: the license check was described differently in different places.** The brief left out the case of a library that declares no license, and the KDoc named the wrong report folder. `/ship` found both but hides minor findings by default, and Claude's account of the review left them out. When the maintainer asked to standardize everything to avoid confusion, Claude gave the check one wording everywhere, and `.claude/rules/docs.md` now asks for that.
+- **[#22]: the license check was described differently in different places.** The brief left out the case of a library that declares no license, and the KDoc named the wrong report folder. `/ship` found both but hides minor findings by default, and Claude's account of the review left them out. When the maintainer asked to standardize everything to avoid confusion, Claude gave the check one wording everywhere and added that rule to `.claude/rules/docs.md`.
 
 #### Caught by the maintainer
 

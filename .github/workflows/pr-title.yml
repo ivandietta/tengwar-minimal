@@ -1,5 +1,5 @@
 # Pull requests are squash-merged, so the title becomes the commit on main and has to
-# follow Conventional Commits (brief, section 8). The ruleset on main requires this job
+# follow Conventional Commits (CONTRIBUTING.md). The ruleset on main requires this job
 # by name: renaming it blocks every merge until the ruleset is updated.
 name: PR title
 

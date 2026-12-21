@@ -4,16 +4,16 @@
 
 Last changed: 20 December 2026.
 
-This brief says what we are building, why, and in what order. Each topic lives in one document, and documents state only current decisions: when a decision changes, edit the document that owns it and delete what it replaces. Git history keeps the earlier versions. The [AI workflow log](ai-workflow.md) is the exception: each entry records its milestone as it happened, and is not rewritten when a decision changes.
+This brief says what we are building, why, and in what order. Each topic has one owner, in the table below, and other documents link to it instead of restating it. Documents state only current decisions; git history keeps the earlier ones. The [AI workflow log](ai-workflow.md) is the exception: each entry records its milestone as it happened.
 
 | Document | Owns |
 |---|---|
 | This brief | Goals, principles, scope, technical decisions, platform notes and calculation rules, roadmap, quality bar, releases and open questions |
 | [Design spec](design/README.md) | Look and behavior: tokens, components, screens, copy and accessibility |
-| [Decision records](decisions/) | The context and consequences of the technical decisions (ADRs) |
+| [Decision records](decisions/) | The context and consequences of the technical decisions (ADRs), and how each check works |
 | [`CLAUDE.md`](../CLAUDE.md) and [`.claude/`](../.claude/) | Commands, working rules, skills and shared permissions for Claude Code |
 | [`REVIEW.md`](../REVIEW.md) | What code review treats as important |
-| [`CONTRIBUTING.md`](../CONTRIBUTING.md) | How issues, branches and pull requests work, and who can contribute code |
+| [`CONTRIBUTING.md`](../CONTRIBUTING.md) | Issues, branches, pull requests, the ruleset on `main`, and who can contribute code |
 | [AI workflow log](ai-workflow.md) | Per milestone, what was delegated, what Claude got wrong and how it was caught, and what the maintainer decided |
 
 ## 1. Summary
@@ -72,13 +72,13 @@ The screen map, navigation and visual spec are in the [design spec](design/READM
 
 ## 5. Technical decisions
 
-The ADRs in `docs/decisions/` hold the context and consequences, one ADR per area. Changing a decision here means editing the ADR of its area. A decision with no ADR yet goes into the ADR of its area when it is first implemented; a new ADR is only for an area that has none, and a decision that its row explains in full needs no ADR.
+The ADRs in `docs/decisions/` hold the context and consequences, one per area, and a change to a row here updates the ADR of its area. A decision without an ADR goes into the ADR of its area when it is implemented; a new ADR is only for an area that has none, and a row that explains its decision in full needs no ADR.
 
 | Area | Decision | Why |
 |---|---|---|
 | Language and UI | Kotlin, Jetpack Compose with Material 3, single activity | The current standard for new Android apps. |
-| SDK levels | Minimum 29 (Android 10); target 37 (Android 17); compile 37.1, the minor release that current Compose libraries require ([ADR-0002](decisions/0002-build-logic-and-quality-gates.md)) | `RoleManager`, used to become the default home app, was added in API 29. Target and compile follow the latest stable release. |
-| Architecture | A core plus modules the user turns on, plugged in through extension points. One Gradle module per module; modules never depend on each other. Home cards are data drawn by the core ([ADR-0001](decisions/0001-core-and-modules.md)) | New modules arrive without changing the core, and a failing module cannot take Home down. |
+| SDK levels | Minimum 29 (Android 10), target 37 (Android 17), compile 37.1 ([ADR-0002](decisions/0002-build-logic-and-quality-gates.md)) | `RoleManager`, which makes the app the default home app, arrived in API 29. Target and compile follow the latest stable release. |
+| Architecture | A core plus modules the user turns on, one Gradle module each, plugged in through extension points; Home cards are data that the core draws ([ADR-0001](decisions/0001-core-and-modules.md)) | New modules arrive without changing the core, and a failing module cannot take Home down. |
 | State | ViewModel and StateFlow, unidirectional data flow, coroutines and Flow | Conventional and easy to test. |
 | Dependency injection | Hilt, with multibindings for the extension points | The standard on Android. |
 | Persistence | One Room database and one DataStore per module ([ADR-0001](decisions/0001-core-and-modules.md)) | Each module's data is migrated, exported and cleared on its own. |
@@ -86,10 +86,10 @@ The ADRs in `docs/decisions/` hold the context and consequences, one ADR per are
 | Background work | WorkManager for the daily usage snapshot, plus a catch-up whenever the launcher comes to the foreground | Background jobs can be delayed; a launcher is in the foreground many times a day. |
 | Platform access | Behind small interfaces: installed apps (`LauncherApps`), usage events (`UsageStatsManager`), clock and time zone | Keeps aggregation and date logic testable on the JVM. |
 | App visibility | `<queries>` with a `MAIN`/`LAUNCHER` intent; no `QUERY_ALL_PACKAGES` | The least package visibility that lists every launchable app. |
-| Dependencies | Open-source only, in the Gradle version catalog. No Google Play services, analytics, crash reporting or ads SDKs. Licensee fails the build when a library that the app packages declares no license, or one outside the license allowlist: Apache-2.0, MIT, BSD-2-Clause and BSD-3-Clause. Any other license, or an exception for one library, is added only after the maintainer reviews it, with the reason next to it ([ADR-0002](decisions/0002-build-logic-and-quality-gates.md)) | Follows from principle 1 and keeps F-Droid possible. The build checks the rule instead of relying on memory, and the four licenses are permissive ones that the app's GPL-3.0 code can include. |
-| Dependency updates | Dependabot, monthly, one pull request per ecosystem: the GitHub Actions pinned in the workflows, and the Gradle version catalog and wrapper. Its titles start with `ci(deps)` or `build(deps)`, so they pass the "PR title" check ([ADR-0002](decisions/0002-build-logic-and-quality-gates.md)) | Pinned versions stay current without edits by hand, and each update goes through CI and review like any other change. |
-| Static analysis | Kotlin compiler warnings, extra checks included, and Android Lint warnings fail the build, except Lint's "newer version available" checks. ktlint formats and checks the Kotlin code and build scripts of every project, in the `android_studio` code style with Compose Rules, through the ktlint Gradle plugin ([ADR-0002](decisions/0002-build-logic-and-quality-gates.md)) | A warning is fixed in the pull request that causes it, instead of piling up, and style never comes up in review. detekt's stable line lags behind current Kotlin; revisit it when detekt 2.0 is stable. |
-| Build | Gradle Kotlin DSL, a version catalog, convention plugins in `build-logic`, and a settings plugin in `build-logic-settings` that applies two checks to every project: the module boundary check, and the check that ktlint covers the project's Kotlin. Java and Kotlin compile for Java 11 ([ADR-0002](decisions/0002-build-logic-and-quality-gates.md)) | Every module gets its shared configuration from one place, and no project is left out of the boundary and formatting checks. Versions come from current stable releases. |
+| Dependencies | Open-source only, in the Gradle version catalog; no Google Play services, analytics, crash reporting or ads SDKs. The build checks every library's license against an allowlist ([ADR-0002](decisions/0002-build-logic-and-quality-gates.md)) | Follows from principle 1 and keeps F-Droid possible. |
+| Dependency updates | Dependabot, monthly, for the pinned GitHub Actions and the Gradle version catalog and wrapper ([ADR-0002](decisions/0002-build-logic-and-quality-gates.md)) | Pinned versions stay current, and each update goes through CI and review like any other change. |
+| Static analysis | Kotlin and Android Lint warnings fail the build; ktlint with Compose Rules formats and checks the Kotlin of every project ([ADR-0002](decisions/0002-build-logic-and-quality-gates.md)) | A warning is fixed in the pull request that causes it, and style never comes up in review. |
+| Build | Gradle Kotlin DSL, a version catalog, convention plugins in `build-logic` and a settings plugin in `build-logic-settings`; Java and Kotlin compile for Java 11 ([ADR-0002](decisions/0002-build-logic-and-quality-gates.md)) | Shared configuration comes from one place, every project gets the boundary and formatting checks, and versions come from current stable releases. |
 
 ## 6. Platform notes and calculation rules
 
@@ -139,20 +139,7 @@ The figures assume about 10 hours a week from someone who already programs. Re-e
 
 ### M0 Foundation
 
-- Project generated from Android Studio's Compose template; builds from a clean clone.
-- Public GitHub repository with `LICENSE`, `README.md`, `CONTRIBUTING.md`, this brief, the design spec, and a `.gitignore` that covers keystores and `local.properties`.
-- CI on every pull request: build, unit tests, Android Lint, ktlint, a license allowlist for dependencies, and a check that fails when the merged manifest of any variant requests a permission outside an allowlist. `INTERNET` and `QUERY_ALL_PACKAGES` are never allowed.
-- A check that fails when a module depends on another module.
-- A ruleset on `main` that requires the CI check and a conventional pull request title, and Dependabot for the pinned GitHub Actions and the Gradle version catalog.
-- The ADR template, ADR-0001, and ADR-0002 on build logic and quality gates.
-- App baseline: minimum SDK 29, the final package name and an empty Home screen.
-- Multi-module structure: `build-logic`, `build-logic-settings` and `:core:design-system`. The other Gradle modules are created by the milestone that gives them content.
-- The Claude Code setup in section 9: `CLAUDE.md`, rules per folder, skills, shared permissions, `REVIEW.md` and the pull request template.
-- The first entry of [`docs/ai-workflow.md`](ai-workflow.md).
-
-M0 is done: [its entry in the AI workflow log](ai-workflow.md#m0-foundation) records how it was built.
-
-**Done when:** CI is green on `main` with every required check, the app installs and shows an empty home screen, and the Claude Code setup is on `main`.
+Done: [its entry in the AI workflow log](ai-workflow.md#m0-foundation) records what it built and how.
 
 ### M1 Launcher core and module system → v0.1.0
 
@@ -203,10 +190,10 @@ M0 is done: [its entry in the AI workflow log](ai-workflow.md#m0-foundation) rec
 ## 8. Quality bar
 
 - **Tests where the logic is.** Usage aggregation, habit math and date handling have unit tests in the same pull request as the code. Each module's database has DAO and migration tests. Each module has at least one Compose UI test for its main flow.
-- **CI is the gate.** Nothing merges with a red build. A ruleset on `main` enforces it for everyone: changes arrive only through squash-merged pull requests whose required checks, "Build, test and check" and "PR title", are green and up to date with `main`, so the history stays linear. The ruleset names these jobs, so renaming one in `.github/workflows` means updating the ruleset.
-- **Small changes.** One slice of a milestone per issue, branch and pull request, reviewable in one sitting. The description follows the pull request template: what changed, why, and how it was verified. The title follows Conventional Commits, because squash merging makes it the commit on `main`; the "PR title" check fails when it does not.
+- **CI is the gate.** Nothing merges with a red build: the ruleset on `main` requires the checks of every pull request, for everyone ([CONTRIBUTING.md](../CONTRIBUTING.md)).
+- **Small changes.** One slice of a milestone per issue, branch and pull request, reviewable in one sitting, with the title and description that [CONTRIBUTING.md](../CONTRIBUTING.md) asks for.
 - **Manual checks are written down.** Anything that needs a device (default home, usage access, package events, gestures) has steps in `docs/manual-tests.md`.
-- **Permissions are a reviewed change.** CI fails on every pull request when the merged manifest of any variant requests a permission that `app/allowed-permissions.txt` does not list, so a permission that a library adds is caught in the pull request that brings it. Each entry says who needs it, and review weighs it like code. `INTERNET` and `QUERY_ALL_PACKAGES` always fail, in the test APKs too, whose other permissions need no entry, since a test APK never reaches users.
+- **Permissions are a reviewed change.** CI fails when the app requests a permission, a library's included, that `app/allowed-permissions.txt` does not list, and review weighs each entry like code ([ADR-0002](decisions/0002-build-logic-and-quality-gates.md)).
 - **Accessibility is not a final pass only.** New screens ship with content descriptions and survive the largest font scale.
 
 ## 9. Working with Claude Code
@@ -214,10 +201,10 @@ M0 is done: [its entry in the AI workflow log](ai-workflow.md#m0-foundation) rec
 **Loop for each slice of work**
 
 1. Each slice is an issue in its milestone, with acceptance criteria.
-2. In a fresh session, the maintainer runs `/slice <issue>`. Claude reads the issue and this brief, explores the code, and proposes a plan that the maintainer edits until it is what they would do. Every choice in it is a multiple-choice question to the maintainer, recommended option first, backed by the official documentation; once every question is answered, the plan is approved.
-3. Claude creates the branch, implements with tests in the same change, runs `/check` and commits.
-4. The maintainer runs `/ship`, which reviews the change with `/code-review`, a reviewer that did not see the conversation, following `REVIEW.md`. Claude fixes the findings the maintainer picks. On this public repository `/ship` only reviews; it does not push.
-5. When the maintainer asks, Claude pushes the branch and opens the pull request, and fixes CI if it fails.
+2. In a fresh session, the maintainer runs `/slice <issue>`, and Claude proposes a plan whose every choice is a multiple-choice question; once all are answered, the plan is approved.
+3. Claude implements it on the slice's branch, with tests, runs `/check` and commits.
+4. The maintainer runs `/ship`, a review by `/code-review` that did not see the conversation and follows `REVIEW.md`, and Claude fixes the findings the maintainer picks. Here `/ship` only reviews; it does not push.
+5. When the maintainer asks, Claude pushes the branch, opens the pull request and fixes CI if it fails.
 6. The maintainer reads the whole diff, tries the build on a device when the change needs it, and squash-merges.
 
 **Ownership.** The maintainer decides scope, approves plans and merges. Suggested practice: in each milestone, the maintainer writes one small pure piece by hand (a function and its tests) and asks Claude to review it, instead of the other way around.
@@ -226,16 +213,16 @@ M0 is done: [its entry in the AI workflow log](ai-workflow.md#m0-foundation) rec
 
 | File | Holds |
 |---|---|
-| `CLAUDE.md` | Commands, global rules and the workflow, loaded in every session. It stays under 200 lines, is pruned as the code starts answering the questions itself, and points to the brief and the design spec by path instead of importing them. |
-| `.claude/rules/` | The naming rule, loaded in every session, and rules for Kotlin code, Gradle modules, docs and GitHub configuration, each loaded only when Claude works on the files it covers. |
+| `CLAUDE.md` | Commands, global rules and the workflow, loaded in every session, and pruned as the code starts answering its questions. |
+| `.claude/rules/` | Naming, loaded in every session, and Kotlin code, Gradle modules, docs and GitHub configuration, each loaded when Claude works on the files it covers. |
 | `.claude/skills/` | `/slice`, `/check` and `/adr`. A procedure becomes a skill once it is stable. |
-| `.claude/settings.json` | Shared permissions. Allowed without asking: the Gradle commands in `CLAUDE.md` and `/check`, exactly as written, `git status`, and read-only `gh` commands; other read-only `git` commands rely on Claude Code's built-in read-only set. Always ask: force pushes, tag pushes, merges and `gh api` calls that write. Refused: Claude's file tools on `local.properties`, `keystore.properties` and keystores; Claude's file-editing tools on this file, whose changes the maintainer applies; `git tag` and `gh release create`. Hooks only for rules that can have no exceptions. |
+| `.claude/settings.json` | Shared permissions. Allowed: the Gradle commands in `CLAUDE.md` and `/check`, exactly as written, `git status` and read-only `gh` commands; other read-only `git` commands rely on Claude Code's built-in read-only set. Asked: force pushes, tag pushes, merges and `gh api` writes. Refused: Claude's file tools on `local.properties`, `keystore.properties` and keystores, its file-editing tools on this file, which the maintainer changes, and `git tag` and `gh release create`. Hooks only for rules that can have no exceptions. |
 | `REVIEW.md` | What code review treats as Important, what it skips, and the cap on nits. It is read from `main`, so a change to it applies from the next pull request on. |
 | `CLAUDE.local.md`, `.claude/settings.local.json` | Personal preferences. Git-ignored. |
 
-Permission rules are guardrails, not a sandbox. A shell command can still reach a file that the file tools cannot, and an allowed Gradle command runs whatever the build scripts contain, so a change to a build file gets the same review as code.
+Permission rules are guardrails, not a sandbox: a shell command can reach a file that the file tools cannot, and an allowed Gradle command runs whatever the build scripts contain, so a build file gets the same review as code.
 
-[`docs/ai-workflow.md`](ai-workflow.md) is a running log per milestone of what was delegated, what Claude got wrong and how it was caught, and what the maintainer decided. It is the raw material for section 11.
+The [AI workflow log](ai-workflow.md) is the raw material for section 11.
 
 ## 10. Releases and distribution
 
@@ -243,7 +230,7 @@ Permission rules are guardrails, not a sandbox. A shell command can still reach 
 - **Versioning:** semantic versions, a `versionCode` that always increases, and a `CHANGELOG.md` with user-visible changes.
 - **Signing:** one release keystore, created once, kept out of the repository and backed up in two places. If it is lost, existing installs cannot be updated. CI signs from repository secrets.
 - **Application ID:** permanent in practice. Changing it makes Android treat the app as a different one.
-- **Developer verification:** Google is rolling out identity verification for developers of apps installed on certified Android devices, including apps installed outside Google Play. Per Google's published schedule it starts with installs from major app stores in a first group of countries on 30 September 2026, and is planned to cover all apps on certified devices worldwide in 2027. Once it applies, installing an APK from an unverified developer requires the user to complete a one-time "advanced flow" or to use ADB. As of November 2026 the Android Developer Console lists a free limited-distribution account (no government ID, up to 20 devices) and a full-distribution account (US$25, identity verification). Check the current rules before v1.0.0 (section 12).
+- **Developer verification:** [Google's developer verification](https://support.google.com/android-developer-console/answer/16561738) is rolling out from September 2026 and is planned to cover every app on certified devices worldwide in 2027, sideloaded ones included; an APK from an unverified developer then needs a one-time "advanced flow" or ADB to install. A limited-distribution account is free (up to 20 devices) and a full one costs US$25; check the rules again before v1.0.0 (section 12).
 
 ## 11. Showcase plan
 
