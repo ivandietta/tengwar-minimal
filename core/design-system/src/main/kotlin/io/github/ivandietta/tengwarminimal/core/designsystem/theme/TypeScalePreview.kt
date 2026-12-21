@@ -41,7 +41,7 @@ private fun TypeScalePreview() {
                 .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            styles.forEach { (sample, style) ->
+            styles.forEach { [sample, style] ->
                 Text(text = sample, style = style, color = colors.onBackground)
             }
             Text(text = "disabled: Open anyway in 3 s", style = type.body, color = colors.disabled)

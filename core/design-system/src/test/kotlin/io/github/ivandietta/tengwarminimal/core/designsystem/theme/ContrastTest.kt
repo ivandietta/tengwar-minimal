@@ -81,8 +81,8 @@ private fun specPairs(colors: TengwarColors): List<ContrastPair> = with(colors) 
 /** The pairs below their rule's minimum, each with its ratio rounded to two decimals. */
 private fun failures(pairs: List<ContrastPair>): List<String> = pairs
     .map { pair -> pair to contrastRatio(pair.foreground, pair.background) }
-    .filter { (pair, ratio) -> ratio < pair.rule.minimum }
-    .map { (pair, ratio) ->
+    .filter { [pair, ratio] -> ratio < pair.rule.minimum }
+    .map { [pair, ratio] ->
         String.format(Locale.ROOT, "%s: %.2f:1, needs %.1f:1", pair.name, ratio, pair.rule.minimum)
     }
 
