@@ -30,7 +30,7 @@ How Tengwar Minimal looks and behaves: tokens, components, screens, copy and acc
 | `display` | Large text on the background: the clock and pinned app names |
 | `muted` | Secondary text on the background (date, hints) and the pause mark |
 | `disabled` | Text of a control that can't be used yet, such as "Open anyway in 3 s" |
-| `groupSurface` | Groups of rows in Settings |
+| `groupSurface` | Groups of rows in Settings, and the fill of a disabled primary button |
 | `card1`, `onCard1`, `card1Muted` | Screen time card: fill, value, label |
 | `card2`, `onCard2`, `card2Muted` | Unlocks card |
 | `card3`, `onCard3`, `card3Muted` | Habits card |
@@ -95,6 +95,8 @@ The canvas uses fixed card heights. In code, use minimum heights and let text wr
 - Touch targets are at least 48 dp. Habit buttons are 72 × 76 dp; pinned app rows and gesture hints are 48 dp.
 
 ## 3. Components
+
+**Buttons.** The primary button is a pill (2.3), filled with `onBackground`, with its text in `background`. The secondary button is text only, in `onBackground`. While disabled, both show their text in `disabled`, and the primary is filled with `groupSurface`. Screens use the design system's buttons, never Material's directly: Material draws disabled text at 38 % opacity, below the contrast rule for disabled text.
 
 **StatCard.** A label, a value and optional MiniBars; the whole card is one click target. Screen time and unlocks both open Usage. Content description example: "Screen time today 1 h 52 m. Open usage".
 
