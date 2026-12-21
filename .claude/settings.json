@@ -62,6 +62,7 @@
       "PowerShell(gh api *-X*)",
       "PowerShell(gh api *--method*)",
       "PowerShell(gh api *-f*)",
+      "PowerShell(gh api *-F*)",
       "PowerShell(gh api *--input*)"
     ],
     "deny": [
