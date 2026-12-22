@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Foreground and monochrome layer of the app icon: the mark in Mono's light background color, on ic_launcher_background. Themed icons use only its shape. The icon keeps these colors in both themes.
+    Foreground and monochrome layer of the app icon: the mark in Mono's light text color, on ic_launcher_background. Themed icons use only its shape. The icon keeps these colors in both themes.
     The mark: one open stroke on a 4 x 4 grid of 24-unit modules that ends in a solid node.
     Scaled to 44 dp wide with a 6.5 dp stroke, it sits inside the 66 dp safe zone with its
     square at the centre of the 108 dp canvas.
@@ -18,11 +18,11 @@
         <path
             android:pathData="M48,72L0,72L0,24L24,0L72,0L72,48"
             android:strokeWidth="13.5"
-            android:strokeColor="#FFF2F2F2"
+            android:strokeColor="#FF0D0D0D"
             android:strokeLineCap="round"
             android:strokeLineJoin="round" />
         <path
-            android:fillColor="#FFF2F2F2"
+            android:fillColor="#FF0D0D0D"
             android:pathData="M58.75,48a13.25,13.25 0,1 0,26.5 0a13.25,13.25 0,1 0,-26.5 0z" />
     </group>
 </vector>
