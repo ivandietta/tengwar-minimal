@@ -10,3 +10,6 @@ ij_kotlin_allow_trailing_comma_on_call_site = true
 # Composables that emit UI are PascalCase nouns, as the Compose API guidelines and the naming
 # rule in .claude/rules/naming.md ask.
 ktlint_function_naming_ignore_when_annotated_with = Composable
+# The CompositionLocals that Compose Rules allows: the theme's, which carry the design spec's
+# colors and type scale, as Android's guide to custom design systems in Compose shows.
+compose_allowed_composition_locals = LocalTengwarColors,LocalTengwarTypography

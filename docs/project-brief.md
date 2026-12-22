@@ -2,7 +2,7 @@
 
 **Minimalist Android launcher with on-device modules for screen time, habits and a pause before opening apps.**
 
-Last changed: 20 December 2026.
+Last changed: 21 December 2026.
 
 This brief says what we are building, why, and in what order. Each topic has one owner, in the table below, and other documents link to it instead of restating it. Documents state only current decisions; git history keeps the earlier ones. The [AI workflow log](ai-workflow.md) is the exception: each entry records its milestone as it happened.
 
@@ -275,7 +275,7 @@ Only what is still undecided. When a question is closed, move the answer to the 
 
 | Question | Needed by | Proposal |
 |---|---|---|
-| Design tokens still missing (subtle fill, divider, grouped-list surface, disabled text) and type styles for the 40, 120, 32, 20 and 12 sp text, including a light weight | M1 (#26) for the ones its screens use; the M2 to M4 screens for the rest | — |
+| Design tokens still missing (subtle fill) and type styles for the 40 and 120 sp text, including a light weight | The M2 to M4 screens | — |
 | Does this launcher's own foreground time count as screen time? | M2 | No: report time spent in other apps. |
 | How an amount is entered from Home; whether the period in progress counts toward the rate; how an amount habit shows met versus partial without relying on color alone | M3 | — |
 | Developer verification account type | Before v1.0.0 | Limited distribution while testing; decide on full distribution for the public release. |

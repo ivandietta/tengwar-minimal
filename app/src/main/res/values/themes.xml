@@ -1,5 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    The window theme, which shows before Compose draws. It follows the system theme (dark
+    variant in values-night) and fills the window with Mono's background, so the app opens
+    without a white flash. Transparent bars let that background run behind them, as the app
+    does once it draws edge to edge.
+-->
 <resources>
 
-    <style name="Theme.TengwarMinimal" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Base.Theme.TengwarMinimal" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/tengwar_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+
+    <!-- values-v31 adds the splash screen. -->
+    <style name="Theme.TengwarMinimal" parent="Base.Theme.TengwarMinimal" />
 </resources>

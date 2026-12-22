@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dark variants of values/colors.xml. -->
+<resources>
+    <color name="tengwar_background">#000000</color>
+    <color name="tengwar_on_background">#FFFFFF</color>
+</resources>
