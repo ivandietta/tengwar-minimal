@@ -15,14 +15,14 @@ import org.gradle.kotlin.dsl.getByType
  * `compose` build feature and adds the Compose BOM, which sets the version of each Compose library
  * the module declares.
  *
- * It also sets up the module's Compose UI tests to run with its unit tests, on Robolectric (brief,
- * section 8): the test libraries, and the module's resources in the unit tests, which Robolectric
- * reads.
+ * It also sets up the module's Compose UI tests to run with its unit tests (brief, section 8): it
+ * applies `tengwar.android.robolectric` and adds the Compose test libraries.
  */
 class AndroidComposeConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         with(target) {
             pluginManager.apply("org.jetbrains.kotlin.plugin.compose")
+            pluginManager.apply(AndroidRobolectricConventionPlugin::class.java)
             listOf("com.android.application", "com.android.library").forEach { androidPlugin ->
                 pluginManager.withPlugin(androidPlugin) { configureCompose() }
             }
@@ -32,7 +32,6 @@ class AndroidComposeConventionPlugin : Plugin<Project> {
     private fun Project.configureCompose() {
         extensions.configure<CommonExtension> {
             buildFeatures.compose = true
-            testOptions.unitTests.isIncludeAndroidResources = true
         }
         dependencies {
             val bom = libs.findLibrary("androidx-compose-bom").get()
@@ -40,8 +39,6 @@ class AndroidComposeConventionPlugin : Plugin<Project> {
             "androidTestImplementation"(platform(bom))
             "testImplementation"(platform(bom))
             "testImplementation"(libs.findLibrary("androidx-compose-ui-test-junit4").get())
-            "testImplementation"(libs.findLibrary("androidx-junit").get())
-            "testImplementation"(libs.findLibrary("robolectric").get())
             // The empty activity that a Compose UI test without an activity of its own runs in.
             "debugImplementation"(libs.findLibrary("androidx-compose-ui-test-manifest").get())
         }
