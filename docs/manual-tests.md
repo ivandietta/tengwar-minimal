@@ -32,6 +32,6 @@ On an emulator or device with API 29 or later, after `./gradlew installDebug`, w
 5. Tap the clock. Expected: the clock app opens on its alarms.
 6. Tap the date. Expected: the calendar app opens on today; one that needs an account, such as Google Calendar on an emulator, asks to sign in first. With no calendar app, nothing happens and the app does not crash.
 7. Turn on TalkBack and touch the clock, then the date. Expected: TalkBack reads the whole time, with AM or PM in 12-hour format, and offers "Open alarms"; then the weekday and the date, and offers "Open calendar".
-8. Set the font size to the largest (on Pixel: Settings > Display > Display size and text). Expected: the clock's digits keep their spacing and no text is clipped; a long date may wrap onto a second line.
+8. Set the font size and the display size to the largest (on Pixel: Settings > Display > Display size and text). Expected: the clock stays on one line, its digits keep their spacing, and no text is clipped; a long date may wrap onto a second line.
 
 Afterwards, turn "Set time zone automatically" back on (`adb shell cmd time_zone_detector set_auto_detection_enabled true`), and `adb shell settings delete system time_12_24` makes the time format follow the language again.

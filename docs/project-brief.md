@@ -106,7 +106,7 @@ The ADRs in `docs/decisions/` hold the context and consequences, one per area, a
 
 - Home's clock moves at the start of each minute while Home is on screen. Like Android's `TextClock`, it also redraws at once when the time is set (`ACTION_TIME_CHANGED`), the time zone changes (`ACTION_TIMEZONE_CHANGED`) or the 24-hour setting changes (`Settings.System.TIME_12_24`), and when the language changes (`ACTION_LOCALE_CHANGED`), which can change the 24-hour format. `DeviceClock` in `:core:platform` hides these.
 - The time and the date follow the 24-hour setting and the patterns of the device's language (`DateFormat.getBestDateTimePattern`). ICU formats them, so they use the language's own digits.
-- Tapping the clock sends `AlarmClock.ACTION_SHOW_ALARMS`. `AlarmClock`'s reference asks clock apps to protect their alarm intents with `SET_ALARM`, an install-time permission, so the core requests it.
+- Tapping the clock sends `AlarmClock.ACTION_SHOW_ALARMS`. AOSP's DeskClock opens it only for apps that hold `SET_ALARM`, an install-time permission, so the core requests it.
 - Tapping the date opens the calendar at the current time (`ACTION_VIEW` on `content://com.android.calendar/time/` plus the time in milliseconds, as the Calendar Provider guide shows), or the calendar app's main screen when no app opens a time (`Intent.makeMainSelectorActivity` with `CATEGORY_APP_CALENDAR`). Both open in a task of their own, and nothing happens when no app handles them.
 
 **Screen time**
