@@ -84,6 +84,8 @@ A unit test in `:core:design-system` checks every pair. Lists have no divider co
 
 Inter's optical size (the variable font's `opsz` axis, 14 to 32) follows the text size, as CSS's `font-optical-sizing: auto` does: large text such as the clock gets Inter's display design.
 
+Tracking is given at the style's size, and code keeps it as a share of the size (em). From Android 14, large text grows less than small text as the font scale rises, so tracking in sp would crowd the clock's digits at the largest font scale.
+
 The canvas uses fixed card heights. In code, use minimum heights and let text wrap or ellipsize, so the largest font scale still fits.
 
 ### 2.3 Shape, spacing and touch
