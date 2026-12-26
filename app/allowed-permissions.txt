@@ -3,6 +3,11 @@
 # Each entry, or group of entries, needs a comment right above it that says who needs it.
 # ${applicationId} stands for the application ID of the variant being checked.
 
+# Home's clock opens the alarms with AlarmClock.ACTION_SHOW_ALARMS. AlarmClock's reference asks
+# clock apps to protect their alarm intents with this install-time permission, and AOSP's DeskClock
+# protects the activity that shows the alarms with it.
+com.android.alarm.permission.SET_ALARM
+
 # androidx.core declares this signature permission and requests it. Before Android 13,
 # ContextCompat.registerReceiver protects receivers registered as not exported with it, so that
 # only this app can send them broadcasts.
