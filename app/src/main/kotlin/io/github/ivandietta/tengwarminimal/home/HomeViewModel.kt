@@ -13,8 +13,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
 /**
- * Home's state. The clock runs while Home is on screen, and it starts from the current time, so
- * Home has no loading state.
+ * Home's state. The clock runs while Home is on screen, and each time it starts, it starts from the
+ * current time: Home has no loading state, and coming back to Home doesn't show an old time.
  */
 @HiltViewModel
 class HomeViewModel @Inject constructor(clock: DeviceClock) : ViewModel() {

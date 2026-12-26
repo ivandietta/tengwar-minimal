@@ -5,11 +5,14 @@ import android.content.ComponentName
 import android.content.Intent
 import android.content.IntentFilter
 import android.provider.AlarmClock
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertContentDescriptionContains
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -26,6 +29,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "en-rUS")
@@ -49,6 +53,18 @@ class HomeScreenTest {
         composeRule.onNodeWithText("9:05")
             .assertIsDisplayed()
             .assertContentDescriptionContains("PM", substring = true)
+    }
+
+    @Test
+    @Config(qualifiers = "+w320dp-h640dp", fontScale = 2f)
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun clock_largestFontOnTheNarrowestScreen_staysOnOneLine() {
+        // 200% is the largest font size, and the largest display size leaves a phone at least
+        // 320 dp wide. 04:44 is the widest time in Inter. Text is measured for real only in
+        // Robolectric's native graphics.
+        showHome(at = "2026-12-01T04:44")
+
+        assertEquals(1, composeRule.onNodeWithText("04:44").textLayoutResult().lineCount)
     }
 
     @Test
@@ -124,5 +140,12 @@ class HomeScreenTest {
                 HomeScreen(uiState = HomeUiState(clockTime))
             }
         }
+    }
+
+    private fun SemanticsNodeInteraction.textLayoutResult(): TextLayoutResult {
+        val results = mutableListOf<TextLayoutResult>()
+        val getTextLayoutResult = fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult]
+        assertTrue(getTextLayoutResult.action?.invoke(results) == true)
+        return results.single()
     }
 }

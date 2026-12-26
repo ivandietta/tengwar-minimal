@@ -1,6 +1,7 @@
 package io.github.ivandietta.tengwarminimal.home
 
 import io.github.ivandietta.tengwarminimal.core.platform.time.FakeDeviceClock
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalTime
 import kotlinx.coroutines.Dispatchers
@@ -54,5 +55,26 @@ class HomeViewModelTest {
         runCurrent()
 
         assertEquals(LocalTime.of(9, 42), viewModel.uiState.value.clockTime.dateTime.toLocalTime())
+    }
+
+    @Test
+    fun uiState_backOnScreenAfterAnHour_showsTheCurrentTimeAtOnce() = runTest {
+        val clock = FakeDeviceClock(testScheduler, Instant.parse("2026-12-01T09:41:30Z"))
+        val viewModel = HomeViewModel(clock)
+        val onScreen = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.uiState.collect {}
+        }
+        onScreen.cancel()
+        // Off screen, the clock stops once its timeout ends, and the state keeps the old time.
+        advanceTimeBy(Duration.ofHours(1).toMillis())
+
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.uiState.collect {}
+        }
+
+        assertEquals(
+            LocalTime.of(10, 41, 30),
+            viewModel.uiState.value.clockTime.dateTime.toLocalTime(),
+        )
     }
 }
