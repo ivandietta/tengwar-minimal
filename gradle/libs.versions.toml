@@ -35,8 +35,8 @@ hilt-compiler = { group = "com.google.dagger", name = "hilt-compiler", version.r
 # Hilt's processor reads Kotlin metadata with this library. tengwar.android.hilt raises it to the
 # Kotlin version above until Hilt's own one can read it (ADR-0002, google/dagger#5415).
 kotlin-metadata-jvm = { group = "org.jetbrains.kotlin", name = "kotlin-metadata-jvm", version.ref = "kotlin" }
-# Runs Compose UI tests with the unit tests, on the JVM (brief, section 8).
-robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
+# Runs unit tests that use Android, such as Compose UI tests, on the JVM (ADR-0002).
+robolectric ={ group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
 androidx-compose-ui = { group = "androidx.compose.ui", name = "ui" }
 androidx-compose-ui-graphics = { group = "androidx.compose.ui", name = "ui-graphics" }
