@@ -119,5 +119,15 @@ gradlePlugin {
             implementationClass =
                 "io.github.ivandietta.tengwarminimal.buildlogic.AndroidComposeConventionPlugin"
         }
+        register("androidHilt") {
+            id = "tengwar.android.hilt"
+            implementationClass =
+                "io.github.ivandietta.tengwarminimal.buildlogic.AndroidHiltConventionPlugin"
+        }
+        register("androidRobolectric") {
+            id = "tengwar.android.robolectric"
+            implementationClass =
+                "io.github.ivandietta.tengwarminimal.buildlogic.AndroidRobolectricConventionPlugin"
+        }
     }
 }

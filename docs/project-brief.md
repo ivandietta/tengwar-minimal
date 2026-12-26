@@ -2,7 +2,7 @@
 
 **Minimalist Android launcher with on-device modules for screen time, habits and a pause before opening apps.**
 
-Last changed: 21 December 2026.
+Last changed: 26 December 2026.
 
 This brief says what we are building, why, and in what order. Each topic has one owner, in the table below, and other documents link to it instead of restating it. Documents state only current decisions; git history keeps the earlier ones. The [AI workflow log](ai-workflow.md) is the exception: each entry records its milestone as it happened.
 
@@ -80,7 +80,7 @@ The ADRs in `docs/decisions/` hold the context and consequences, one per area, a
 | SDK levels | Minimum 29 (Android 10), target 37 (Android 17), compile 37.1 ([ADR-0002](decisions/0002-build-logic-and-quality-gates.md)) | `RoleManager`, which makes the app the default home app, arrived in API 29. Target and compile follow the latest stable release. |
 | Architecture | A core plus modules the user turns on, one Gradle module each, plugged in through extension points; Home cards are data that the core draws ([ADR-0001](decisions/0001-core-and-modules.md)) | New modules arrive without changing the core, and a failing module cannot take Home down. |
 | State | ViewModel and StateFlow, unidirectional data flow, coroutines and Flow | Conventional and easy to test. |
-| Dependency injection | Hilt, with multibindings for the extension points | The standard on Android. |
+| Dependency injection | Hilt with KSP, with multibindings for the extension points ([ADR-0002](decisions/0002-build-logic-and-quality-gates.md)) | The standard on Android. |
 | Navigation | Navigation 3: one back stack that the app owns as state, and each module adds its screens as entry builders bound into a Hilt set | Built for Compose, and its official guide to modular apps adds screens this way, so the core never refers to a module. |
 | Persistence | One Room database and one DataStore per module ([ADR-0001](decisions/0001-core-and-modules.md)) | Each module's data is migrated, exported and cleared on its own. |
 | Backup | App data is excluded from cloud backup; device-to-device transfer is kept. Export and import (M6) cover the rest | Data leaves the phone only when the user moves it. |
@@ -101,6 +101,13 @@ The ADRs in `docs/decisions/` hold the context and consequences, one per area, a
 - The app list updates on install, uninstall and update without a restart (`LauncherApps.Callback`). Work-profile apps must at least not crash the list.
 - The launcher process is restarted often. Keep startup light: nothing slow on the main thread, and no loading state when returning home.
 - Home's swipes compete with the system gestures: with gesture navigation, a swipe right from the left edge is Back, and a swipe up from the bottom edge is Home. Respect the system gesture insets.
+
+**Clock**
+
+- Home's clock moves at the start of each minute while Home is on screen. Like Android's `TextClock`, it also redraws at once when the time is set (`ACTION_TIME_CHANGED`), the time zone changes (`ACTION_TIMEZONE_CHANGED`) or the 24-hour setting changes (`Settings.System.TIME_12_24`), and when the language changes (`ACTION_LOCALE_CHANGED`), which can change the 24-hour format. `DeviceClock` in `:core:platform` hides these.
+- The time and the date follow the 24-hour setting and the patterns of the device's language (`DateFormat.getBestDateTimePattern`). ICU formats them, so they use the language's own digits.
+- Tapping the clock sends `AlarmClock.ACTION_SHOW_ALARMS`. AOSP's DeskClock opens it only for apps that hold `SET_ALARM`, an install-time permission, so the core requests it.
+- Tapping the date opens the calendar at the current time (`ACTION_VIEW` on `content://com.android.calendar/time/` plus the time in milliseconds, as the Calendar Provider guide shows), or the calendar app's main screen when no app opens a time (`Intent.makeMainSelectorActivity` with `CATEGORY_APP_CALENDAR`). Both open in a task of their own, and nothing happens when no app handles them.
 
 **Screen time**
 

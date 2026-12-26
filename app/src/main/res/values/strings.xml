@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">Tengwar Minimal</string>
+    <!-- What TalkBack says a tap on Home's clock does: "double-tap to open alarms". -->
+    <string name="home_open_alarms">Open alarms</string>
+    <!-- What TalkBack says a tap on Home's date does: "double-tap to open calendar". -->
+    <string name="home_open_calendar">Open calendar</string>
 </resources>

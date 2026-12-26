@@ -9,6 +9,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import io.github.ivandietta.tengwarminimal.core.designsystem.R
 
@@ -61,6 +62,10 @@ private fun interFamily(size: TextUnit): FontFamily = FontFamily(
     },
 )
 
+/**
+ * A style of the type scale. [letterSpacing] is the spec's tracking at [size], and the style keeps
+ * it as a share of the size (em), as section 2.2 of the spec asks.
+ */
 private fun interStyle(
     size: TextUnit,
     lineHeight: TextUnit,
@@ -71,7 +76,7 @@ private fun interStyle(
     fontWeight = weight,
     fontSize = size,
     lineHeight = lineHeight,
-    letterSpacing = letterSpacing,
+    letterSpacing = (letterSpacing.value / size.value).em,
 )
 
 internal val Typography = TengwarTypography(

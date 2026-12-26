@@ -14,11 +14,15 @@ import org.gradle.kotlin.dsl.getByType
  * or `tengwar.android.library`, in either order. It adds the Compose compiler plugin, turns on the
  * `compose` build feature and adds the Compose BOM, which sets the version of each Compose library
  * the module declares.
+ *
+ * It also sets up the module's Compose UI tests to run with its unit tests (brief, section 8): it
+ * applies `tengwar.android.robolectric` and adds the Compose test libraries.
  */
 class AndroidComposeConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         with(target) {
             pluginManager.apply("org.jetbrains.kotlin.plugin.compose")
+            pluginManager.apply(AndroidRobolectricConventionPlugin::class.java)
             listOf("com.android.application", "com.android.library").forEach { androidPlugin ->
                 pluginManager.withPlugin(androidPlugin) { configureCompose() }
             }
@@ -33,6 +37,10 @@ class AndroidComposeConventionPlugin : Plugin<Project> {
             val bom = libs.findLibrary("androidx-compose-bom").get()
             "implementation"(platform(bom))
             "androidTestImplementation"(platform(bom))
+            "testImplementation"(platform(bom))
+            "testImplementation"(libs.findLibrary("androidx-compose-ui-test-junit4").get())
+            // The empty activity that a Compose UI test without an activity of its own runs in.
+            "debugImplementation"(libs.findLibrary("androidx-compose-ui-test-manifest").get())
         }
     }
 

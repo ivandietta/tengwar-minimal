@@ -1,6 +1,6 @@
 # 0002. Build logic and quality gates
 
-Last changed: 2026-12-20
+Last changed: 2026-12-26
 
 ## Context
 
@@ -14,17 +14,23 @@ ADR-0001 splits the app into Gradle modules, and each one needs the same SDK lev
 |---|---|---|
 | `tengwar.android.application` | The Android application plugin, the shared settings below, the permission checks and the license check | `:app` |
 | `tengwar.android.library` | The Android library plugin, the same shared settings and the permission check of its test APK | `:core:*` and `:modules:*` |
-| `tengwar.android.compose` | The Compose compiler plugin, the `compose` build feature and the Compose BOM | Modules with Compose UI |
+| `tengwar.android.compose` | The Compose compiler plugin, the `compose` build feature, the Compose BOM, and the Compose test libraries; it applies `tengwar.android.robolectric` | Modules with Compose UI |
+| `tengwar.android.robolectric` | Robolectric and AndroidX Test for the unit tests, with the module's Android resources included | Modules with Compose UI, through `tengwar.android.compose`, and modules whose unit tests run Android code, such as `:core:platform` |
+| `tengwar.android.hilt` | The KSP and Hilt Gradle plugins, the Hilt library, and Hilt's annotation processor, which KSP runs | Modules that use Hilt |
 | `tengwar.kotlin.format` | ktlint, with its version and Compose Rules from the version catalog | The root project, and every Android module through the two plugins above |
 | `tengwar.settings` | `tengwar.module.boundaries` and `tengwar.kotlin.format.coverage` in every project | `settings.gradle.kts` |
 | `tengwar.module.boundaries` | The module boundary check | Every project, through `tengwar.settings` |
 | `tengwar.kotlin.format.coverage` | The check that ktlint covers every project with Kotlin | Every project, through `tengwar.settings` |
 
-The settings that every Android module shares (SDK levels, Java version, test runner, Kotlin, Lint, and ktlint through `tengwar.kotlin.format`) are one function in `AndroidModule.kt` that both Android plugins call, so no module can skip them. A module's build file keeps only what is its own: its namespace, the app's ID, version and release optimization, and its dependencies. A new kind of module, such as a pure Kotlin `:core:model`, gets a plugin of its own that calls the same shared code; a library that only some modules use, such as Hilt or Room, gets an opt-in plugin like `tengwar.android.compose`.
+The settings that every Android module shares (SDK levels, Java version, test runner, Kotlin, Lint, and ktlint through `tengwar.kotlin.format`) are one function in `AndroidModule.kt` that both Android plugins call, so no module can skip them. A module's build file keeps only what is its own: its namespace, the app's ID, version and release optimization, and its dependencies. A new kind of module, such as a pure Kotlin `:core:model`, gets a plugin of its own that calls the same shared code; a library that only some modules use, such as Room, gets an opt-in plugin like `tengwar.android.hilt`.
 
 `build-logic` compiles against the public APIs of the Android and Kotlin Gradle plugins only, as Android's guide to writing Gradle plugins asks, and against the ktlint and Licensee plugins that it configures. Every plugin that the convention plugins apply is declared once, with `apply false`, in the root `build.gradle.kts`, so all modules load the same copy, and every version comes from the version catalog.
 
 `tengwar.settings` applies its checks through `gradle.lifecycle.beforeProject`, so every project, the root included, gets them before its build file runs, and no project configures another, as Gradle's guide to isolated projects recommends.
+
+**Hilt.** `tengwar.android.hilt` runs Hilt's annotation processor with KSP, since AGP's built-in Kotlin does not support kapt. A spike in December 2026 ran Hilt 2.61 and KSP 2.3.16 on this build, with the configuration cache on and warnings as errors, and found one failure: Hilt 2.61 reads Kotlin metadata with `kotlin-metadata-jvm` 2.3.21, which cannot read Kotlin 2.5's (google/dagger#5415). As a Dagger maintainer suggests there, the plugin adds a constraint to the `ksp` configuration that raises the library to the catalog's Kotlin version, on the processor's classpath only, so the APK never holds it. Remove the constraint, and the `kotlin-metadata-jvm` alias in the version catalog, once Hilt asks for that version or a later one: `./gradlew :app:dependencyInsight --configuration kspDebugKotlinProcessorClasspath --dependency kotlin-metadata-jvm` then shows the version under `dagger-compiler` with no arrow (`->`) to a newer one.
+
+**Robolectric.** Unit tests that run Android code, such as the Compose UI tests that the quality bar asks for (brief, section 8), run on Robolectric with the other unit tests, through `tengwar.android.robolectric`, with Android resources included, as Android's guide to Robolectric asks. Robolectric runs them at the app's target SDK only, its default; the minimum SDK is checked on an emulator, since each other level would double the run and download another Android jar of several hundred MB. Robolectric measures text for real only in its native graphics mode, so a test of whether text fits turns it on with `@GraphicsMode(NATIVE)`.
 
 **Formatting.** ktlint formats and checks the Kotlin code and build scripts of every project, through the ktlint Gradle plugin (`org.jlleitschuh.gradle.ktlint`). A spike in December 2026 compared it with Spotless, Kotlinter and the usefulness ktlint plugin: Spotless supported only ktlint 1.x, and of the others only the ktlint Gradle plugin also checked the build scripts without extra tasks.
 
@@ -68,4 +74,6 @@ The settings that every Android module shares (SDK levels, Java version, test ru
 - Licensee checks Maven libraries only. A font or an icon set bundled as files, such as Inter, is not one, so its license is reviewed when it is added.
 - A project dependency that a `withDependencies` or `defaultDependencies` action adds escapes `checkModuleBoundaries`, since Gradle runs those actions only when a classpath resolves. Review looks for one instead (`REVIEW.md`).
 - The build logic tests add a few minutes to CI, and their first run downloads ktlint and Compose Rules.
+- Every CI run downloads Robolectric's Android jar, about 250 MB, since CI's Gradle cache does not hold it. If that slows CI down, or Maven Central starts to limit the downloads, cache it.
+- While the `kotlin-metadata-jvm` constraint stays, a Kotlin update raises that library with it, so Hilt's processor keeps reading the new metadata.
 - Every build runs the code in `build-logic` and `build-logic-settings`, and CI also runs the ktlint Gradle plugin from the Gradle Plugin Portal, which `build-logic` reads only for the `org.jlleitschuh.gradle` group, and ktlint, Compose Rules and Licensee from Maven Central. Their versions are pinned in the version catalog, so a change to the build logic, or a Dependabot update of any of them, is new code in the required check and gets the same review as app code (brief, section 9).

@@ -31,3 +31,4 @@ dependencyResolutionManagement {
 rootProject.name = "tengwar-minimal"
 include(":app")
 include(":core:design-system")
+include(":core:platform")
