@@ -8,7 +8,7 @@ On an emulator or device with API 29 or later:
 
 1. Run `./gradlew installDebug` (`.\gradlew.bat installDebug` in Windows PowerShell or cmd).
 2. Open Tengwar Minimal from the app drawer.
-3. Expected: the app opens on an empty Home screen with no text and no crash. The label under the icon reads "Tengwar Minimal".
+3. Expected: the app opens on Home without a crash. The label under the icon reads "Tengwar Minimal".
 
 ## M1: design system
 
@@ -20,3 +20,18 @@ On an emulator or device with API 33 or later, after `./gradlew installDebug`:
 4. Set the system to the light theme and repeat step 3. Expected: a light gray screen, with the mark in near-black on the splash screen.
 
 The home app picker shows the icon too once the app can be the default home app (#28).
+
+## M1: clock and date
+
+On an emulator or device with API 29 or later, after `./gradlew installDebug`, with Home open:
+
+1. Expected: Home shows the time in large type, as the status bar does, and under it the weekday and the date in the phone's language ("Sunday December 27" in US English), the date in gray.
+2. Wait for the minute to change. Expected: the clock changes with the status bar.
+3. Change the time zone: in Settings > System > Date & time, turn off "Set time zone automatically", pick another zone and go back to Home. To change it with Home on screen, on the API 37 emulator, run `adb shell cmd time_zone_detector set_auto_detection_enabled false`, then `adb shell cmd time_zone_detector set_time_zone_state_for_tests --zone_id Asia/Tokyo --user_should_confirm_id false`. Expected: the clock and the date show the new zone's time at once, and the app does not restart: `adb shell pidof io.github.ivandietta.tengwarminimal` prints the same number before and after.
+4. In the same screen, turn "Use 24-hour format" on and off (turn off "Use locale default" first if it shows), or run `adb shell settings put system time_12_24 24`, then `12`. Expected: Home switches between "14:05" and "2:05" at once, with no AM or PM in 12-hour format. The status bar can take until the next minute to follow.
+5. Tap the clock. Expected: the clock app opens on its alarms.
+6. Tap the date. Expected: the calendar app opens on today; one that needs an account, such as Google Calendar on an emulator, asks to sign in first. With no calendar app, nothing happens and the app does not crash.
+7. Turn on TalkBack and touch the clock, then the date. Expected: TalkBack reads the whole time, with AM or PM in 12-hour format, and offers "Open alarms"; then the weekday and the date, and offers "Open calendar".
+8. Set the font size to the largest (on Pixel: Settings > Display > Display size and text). Expected: the clock's digits keep their spacing and no text is clipped; a long date may wrap onto a second line.
+
+Afterwards, turn "Set time zone automatically" back on (`adb shell cmd time_zone_detector set_auto_detection_enabled true`), and `adb shell settings delete system time_12_24` makes the time format follow the language again.

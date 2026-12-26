@@ -13,12 +13,9 @@ import org.gradle.kotlin.dsl.getByType
  * library, and Hilt's annotation processor, which KSP runs: kapt does not work with AGP's built-in
  * Kotlin (ADR-0002).
  *
- * Hilt 2.61 reads Kotlin metadata with kotlin-metadata-jvm 2.3.21, which cannot read what Kotlin
- * 2.5 writes, so the processor's classpath takes the version of kotlin-metadata-jvm that matches
- * the catalog's Kotlin (google/dagger#5415). Remove the constraint, and the `kotlin-metadata-jvm`
- * alias in the version catalog, once Hilt asks for that version or a later one itself:
- * `./gradlew :app:dependencyInsight --configuration kspDebugKotlinProcessorClasspath --dependency
- * kotlin-metadata-jvm` then no longer gives "By constraint" as a reason.
+ * The processor's classpath takes the kotlin-metadata-jvm of the catalog's Kotlin, since the one
+ * that Hilt 2.61 asks for cannot read Kotlin 2.5's metadata (google/dagger#5415). ADR-0002 says
+ * when to remove this constraint.
  */
 class AndroidHiltConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {

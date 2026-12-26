@@ -33,7 +33,7 @@ hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref
 # Hilt's annotation processor, which tengwar.android.hilt runs with KSP.
 hilt-compiler = { group = "com.google.dagger", name = "hilt-compiler", version.ref = "hilt" }
 # Hilt's processor reads Kotlin metadata with this library. tengwar.android.hilt raises it to the
-# Kotlin version above until Hilt's own one can read it (google/dagger#5415).
+# Kotlin version above until Hilt's own one can read it (ADR-0002, google/dagger#5415).
 kotlin-metadata-jvm = { group = "org.jetbrains.kotlin", name = "kotlin-metadata-jvm", version.ref = "kotlin" }
 # Runs Compose UI tests with the unit tests, on the JVM (brief, section 8).
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }

@@ -139,7 +139,9 @@ Top to bottom: clock, date, module cards, flexible space, pinned apps, gesture h
 
 - Cards, in this order: Screen time (screen time and unlocks), then Habits. A module that is off shows no card and leaves no placeholder.
 - Swipe up opens All apps. Swipe right opens Habits, which sits to the left of Home, while the module is on. The Home button returns to Home's main page; Back on Home does nothing.
+- The clock shows hours and minutes in the device's 24-hour or 12-hour format; the 12-hour clock leaves out AM and PM, as the status bar does. The date shows the weekday, then the month and the day, in the device's language and order: "Tuesday December 1" in US English, "martes 1 de diciembre" in Spanish.
 - Tapping the clock opens the alarms in the clock app, and tapping the date opens the calendar. A long press on empty space opens Settings.
+- TalkBack reads the clock as the whole time, with AM or PM in the 12-hour format, and the date as shown. Their action labels are "Open alarms" and "Open calendar".
 - A long press on a pinned app opens its menu (4.2), with Move up and Move down added.
 - TalkBack: Home always offers the actions "All apps", "Habits" (while that module is on) and "Settings".
 - Screen time on, without usage access (`home-no-access.png`): one line, "Screen time is off · Turn on"; "Turn on" opens the usage-access step. Never a notification.
