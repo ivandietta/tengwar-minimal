@@ -1,9 +1,10 @@
 // Wrappers for the platform, such as the clock and the time zone (ADR-0001). The SDK levels, Java
-// version, Kotlin and Lint settings and Hilt come from the convention plugins in build-logic
-// (ADR-0002).
+// version, Kotlin and Lint settings, Hilt, and Robolectric for the tests of the wrappers themselves
+// come from the convention plugins in build-logic (ADR-0002).
 plugins {
     id("tengwar.android.library")
     id("tengwar.android.hilt")
+    id("tengwar.android.robolectric")
 }
 
 android {
