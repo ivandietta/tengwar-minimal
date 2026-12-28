@@ -2,7 +2,7 @@
 
 **Minimalist Android launcher with on-device modules for screen time, habits and a pause before opening apps.**
 
-Last changed: 26 December 2026.
+Last changed: 28 December 2026.
 
 This brief says what we are building, why, and in what order. Each topic has one owner, in the table below, and other documents link to it instead of restating it. Documents state only current decisions; git history keeps the earlier ones. The [AI workflow log](ai-workflow.md) is the exception: each entry records its milestone as it happened.
 
