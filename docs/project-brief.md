@@ -2,7 +2,7 @@
 
 **Minimalist Android launcher with on-device modules for screen time, habits and a pause before opening apps.**
 
-Last changed: 26 December 2026.
+Last changed: 28 December 2026.
 
 This brief says what we are building, why, and in what order. Each topic has one owner, in the table below, and other documents link to it instead of restating it. Documents state only current decisions; git history keeps the earlier ones. The [AI workflow log](ai-workflow.md) is the exception: each entry records its milestone as it happened.
 
@@ -224,8 +224,8 @@ Its slices are issues #26 to #39 in the [M1 milestone](https://github.com/ivandi
 
 1. Each slice is an issue in its milestone, with acceptance criteria.
 2. In a fresh session, the maintainer runs `/slice <issue>`, and Claude proposes a plan whose every choice is a multiple-choice question; once all are answered, the plan is approved.
-3. Claude implements it on the slice's branch, with tests, runs `/check` and commits.
-4. The maintainer runs `/ship`, a review by `/code-review` that did not see the conversation and follows `REVIEW.md`, and Claude fixes the findings the maintainer picks. Here `/ship` only reviews; it does not push.
+3. Claude implements it on the slice's branch, with tests, runs `/check`, tries what shows on screen on the emulator with `/run-tengwar-minimal`, and commits.
+4. Claude runs `/review-branch` once: a subagent that did not write the change reviews the branch with `/code-review`, which follows `REVIEW.md`. From the session it gets at most the maintainer's messages and Claude's questions with their answers. Claude checks the findings and fixes the ones the maintainer picks; the fixes get another review only if the maintainer asks for one.
 5. When the maintainer asks, Claude pushes the branch, opens the pull request and fixes CI if it fails.
 6. The maintainer reads the whole diff, tries the build on a device when the change needs it, and squash-merges.
 
@@ -237,7 +237,8 @@ Its slices are issues #26 to #39 in the [M1 milestone](https://github.com/ivandi
 |---|---|
 | `CLAUDE.md` | Commands, global rules and the workflow, loaded in every session, and pruned as the code starts answering its questions. |
 | `.claude/rules/` | Naming, loaded in every session, and Kotlin code, Gradle modules, docs and GitHub configuration, each loaded when Claude works on the files it covers. |
-| `.claude/skills/` | `/slice`, `/check` and `/adr`. A procedure becomes a skill once it is stable. |
+| `.claude/skills/` | `/slice`, `/check`, `/run-tengwar-minimal`, `/review-branch` and `/adr`. A procedure becomes a skill once it is stable. |
+| `.claude/agents/` | `branch-reviewer`, the subagent that `/review-branch` starts. It has no file-editing tools. |
 | `.claude/settings.json` | Shared permissions. Allowed: the Gradle commands in `CLAUDE.md` and `/check`, exactly as written, `git status` and read-only `gh` commands; other read-only `git` commands rely on Claude Code's built-in read-only set. Asked: force pushes, tag pushes, merges and `gh api` writes. Refused: Claude's file tools on `local.properties`, `keystore.properties` and keystores, its file-editing tools on this file, which the maintainer changes, and `git tag` and `gh release create`. Hooks only for rules that can have no exceptions. |
 | `REVIEW.md` | What code review treats as Important, what it skips, and the cap on nits. It is read from `main`, so a change to it applies from the next pull request on. |
 | `CLAUDE.local.md`, `.claude/settings.local.json` | Personal preferences. Git-ignored. |
@@ -305,6 +306,6 @@ Only what is still undecided. When a question is closed, move the answer to the 
 
 ## 14. References
 
-- Claude Code: [best practices](https://code.claude.com/docs/en/best-practices), [how Claude remembers your project](https://code.claude.com/docs/en/memory), [desktop quickstart](https://code.claude.com/docs/en/desktop-quickstart), [skills](https://code.claude.com/docs/en/skills), [permissions](https://code.claude.com/docs/en/permissions)
-- Android: [app modularization](https://developer.android.com/topic/modularization), [package visibility](https://developer.android.com/training/package-visibility/declaring), [UsageStatsManager](https://developer.android.com/reference/android/app/usage/UsageStatsManager), [UsageEvents.Event](https://developer.android.com/reference/android/app/usage/UsageEvents.Event), [RoleManager](https://developer.android.com/reference/android/app/role/RoleManager)
+- Claude Code: [best practices](https://code.claude.com/docs/en/best-practices), [how Claude remembers your project](https://code.claude.com/docs/en/memory), [desktop quickstart](https://code.claude.com/docs/en/desktop-quickstart), [skills](https://code.claude.com/docs/en/skills), [subagents](https://code.claude.com/docs/en/sub-agents), [local code review](https://code.claude.com/docs/en/code-review-local), [permissions](https://code.claude.com/docs/en/permissions)
+- Android: [Android CLI](https://developer.android.com/tools/agents/android-cli), [app modularization](https://developer.android.com/topic/modularization), [package visibility](https://developer.android.com/training/package-visibility/declaring), [UsageStatsManager](https://developer.android.com/reference/android/app/usage/UsageStatsManager), [UsageEvents.Event](https://developer.android.com/reference/android/app/usage/UsageEvents.Event), [RoleManager](https://developer.android.com/reference/android/app/role/RoleManager)
 - Distribution: [Android developer verification](https://support.google.com/android-developer-console/answer/16561738), [verification guides](https://developer.android.com/developer-verification/guides)
