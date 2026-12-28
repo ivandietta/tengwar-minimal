@@ -225,7 +225,7 @@ Its slices are issues #26 to #39 in the [M1 milestone](https://github.com/ivandi
 1. Each slice is an issue in its milestone, with acceptance criteria.
 2. In a fresh session, the maintainer runs `/slice <issue>`, and Claude proposes a plan whose every choice is a multiple-choice question; once all are answered, the plan is approved.
 3. Claude implements it on the slice's branch, with tests, runs `/check`, tries what shows on screen on the emulator with `/run-tengwar-minimal`, and commits.
-4. Claude runs `/review-branch`, a review by `/code-review` that follows `REVIEW.md` in a subagent that has not seen the conversation, and fixes the findings the maintainer picks.
+4. Claude runs `/review-branch`, a review by `/code-review` that follows `REVIEW.md` in a subagent. The subagent gets the maintainer's messages and answers, but not Claude's reasoning or work. Claude checks the findings and fixes the ones the maintainer picks.
 5. When the maintainer asks, Claude pushes the branch, opens the pull request and fixes CI if it fails.
 6. The maintainer reads the whole diff, tries the build on a device when the change needs it, and squash-merges.
 
