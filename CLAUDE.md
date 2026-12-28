@@ -44,7 +44,7 @@ The loop for each slice is in section 9 of the brief, and how branches and pull 
 - Beyond a small fix, propose a plan and wait for approval before editing. Every choice in it is a multiple-choice question, recommended option first and backed by the official documentation; once every question is answered, the plan is approved (`/slice`).
 - One slice per branch and pull request, meeting the quality bar in section 8 of the brief. Say when a change needs a manual check on a device.
 - Commits and pull request titles follow Conventional Commits; descriptions follow `.github/pull_request_template.md`.
-- Once a change is committed and `/check` passes, run `/review-branch` and ask the maintainer which findings to fix. Push the branch and open the pull request when the maintainer asks. Never merge, and never push to `main`.
+- When the work on a branch is committed and `/check` passes, run `/review-branch` once and ask the maintainer which findings to fix. Push the branch and open the pull request when the maintainer asks. Never merge, and never push to `main`.
 - User-visible changes get a line in `CHANGELOG.md`.
 
 ## Communication

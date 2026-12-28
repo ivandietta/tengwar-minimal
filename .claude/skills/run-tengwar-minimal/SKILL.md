@@ -9,7 +9,10 @@ description: Run the app on the emulator with Android CLI. Start the emulator, i
 
 Use the emulator, not the maintainer's phone, unless they ask: `layout` and `input` install a helper app on the device. With more than one device connected, pass `--device=<serial>` to `android` and `-s <serial>` to `adb`.
 
-1. **Start the emulator.** Run `adb devices` first. If an emulator that you did not start is running, the maintainer may be using it: ask before you touch it. If none is, run `android emulator list`, then `android emulator start <name>`, which returns once the emulator is ready. Do not pipe its output: the emulator keeps the pipe open, so the command never ends.
+1. **Start the emulator.**
+   - Run `adb devices` first. If an emulator that you did not start is running, the maintainer may be using it: ask before you touch it. If none is, `android emulator list` gives the names.
+   - Place its window before every start: the emulator forgets the place when it closes, and opens a tall phone with its top above the screen. In the folder that `~/.android/avd/<name>.ini` names, set `window.x`, `window.y` and `window.scale` in `emulator-user.ini` so that the whole window shows in the middle of the screen: `552`, `20` and `0.35` for a 1080×2400 phone on a 1920×1200 screen at 125%.
+   - Run `android emulator start <name>`, which returns once the emulator is ready. Do not pipe its output: the emulator keeps the pipe open, so the command never ends.
 2. **Install and open the app.** Clear the crash log with `adb logcat -b crash -c`, so that an old crash does not look new. Then, from the repository root, `android run :app` builds the debug variant, installs it and opens it.
 3. **Read the screen, then capture it.** `android layout --pretty` prints each element's text, content description and bounds, and `android screen capture -o <file>.png` saves what the screen shows at that moment. Right after `android run` the app is still starting, and a capture can come out black or with the splash screen: repeat `layout` until it lists the `Tengwar Minimal` window, then capture. Keep captures out of the repository.
 4. **Act.** `android input tap "text=<text>"` or `"desc=<content description>"`, and `android input key home` or `back`. To open the app from the app drawer, press `home`, `all-apps` and `back`, which closes the keyboard that covers the list, and tap `text=Tengwar Minimal`.
@@ -18,7 +21,7 @@ Use the emulator, not the maintainer's phone, unless they ask: `layout` and `inp
    | To see | Read | Change |
    |---|---|---|
    | The dark theme | `adb shell cmd uimode night` | `adb shell cmd uimode night yes` |
-   | The largest text | `adb shell settings get system font_scale` | `adb shell settings put system font_scale 2.0` |
+   | The largest text | `adb shell settings get system font_scale` | `adb shell settings put system font_scale 2.0`; if it read `null`, `adb shell settings delete system font_scale` removes it |
    | The largest display size, on a 420 dpi emulator | `adb shell wm density` | `adb shell wm density 540`; `reset` removes it |
    | The app in another language, from API 33 | `adb shell cmd locale get-app-locales io.github.ivandietta.tengwarminimal` | `adb shell cmd locale set-app-locales io.github.ivandietta.tengwarminimal --locales es-ES`; `--locales ""` removes it |
 
