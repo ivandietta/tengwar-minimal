@@ -24,6 +24,7 @@ Use the emulator, not the maintainer's phone, unless they ask: `layout` and `inp
    | The largest text | `adb shell settings get system font_scale` | `adb shell settings put system font_scale 2.0`; if it read `null`, `adb shell settings delete system font_scale` removes it |
    | The largest display size, on a 420 dpi emulator | `adb shell wm density` | `adb shell wm density 540`; `reset` removes it |
    | The app in another language, from API 33 | `adb shell cmd locale get-app-locales io.github.ivandietta.tengwarminimal` | `adb shell cmd locale set-app-locales io.github.ivandietta.tengwarminimal --locales es-ES`; `--locales ""` removes it |
+   | The app as the default home app | `adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME` | `adb shell cmd role add-role-holder android.app.role.HOME io.github.ivandietta.tengwarminimal`; the same command with the package it read sets it back |
 
    Before API 33, change the system language in Settings instead. The time zone and the 24-hour format are in `docs/manual-tests.md`.
 6. **Look for crashes.** In `adb logcat -d -b crash`, only the entries that name `io.github.ivandietta.tengwarminimal` count: the emulator's own processes crash too.

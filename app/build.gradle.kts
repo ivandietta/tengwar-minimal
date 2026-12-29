@@ -16,6 +16,11 @@ android {
         versionName = "1.0"
     }
 
+    buildFeatures {
+        // For BuildConfig.DEBUG in TengwarApplication.
+        buildConfig = true
+    }
+
     buildTypes {
         release {
             optimization {

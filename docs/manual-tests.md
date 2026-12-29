@@ -19,8 +19,6 @@ On an emulator or device with API 33 or later, after `./gradlew installDebug`:
 3. Set the system to the dark theme, close the app from Recents and open it again. Expected: the screen stays black from the tap to Home, with the mark in white on the splash screen; no white frame.
 4. Set the system to the light theme and repeat step 3. Expected: a light gray screen, with the mark in near-black on the splash screen.
 
-The home app picker shows the icon too once the app can be the default home app (#28).
-
 ## M1: clock and date
 
 On an emulator or device with API 29 or later, after `./gradlew installDebug`, with Home open:
@@ -35,3 +33,16 @@ On an emulator or device with API 29 or later, after `./gradlew installDebug`, w
 8. Set the font size and the display size to the largest (on Pixel: Settings > Display > Display size and text). Expected: the clock stays on one line, its digits keep their spacing, and no text is clipped; a long date may wrap onto a second line.
 
 Afterwards, turn "Set time zone automatically" back on (`adb shell cmd time_zone_detector set_auto_detection_enabled true`), and `adb shell settings delete system time_12_24` makes the time format follow the language again.
+
+## M1: default home app
+
+On an emulator or device with API 29 or later, after `./gradlew installDebug`. Note which home app is set, to choose it again at the end.
+
+1. Open Tengwar Minimal from its icon and go back. Expected: Back leaves the app, as in any other app.
+2. In Settings > Apps > Default apps > Home app (on Android 10, Apps & notifications > Default apps), choose Tengwar Minimal, and confirm if Android asks. Expected: the list shows the app's icon, and Home opens.
+3. Press Home with Home on screen, then from another app. Expected: Home shows at once each time, with no splash screen.
+4. On Home, go back a few times, with the button or the gesture. Expected: nothing happens.
+5. Restart the process: in Settings > Apps > Tengwar Minimal, tap "Force stop", then press Home. Expected: Home opens with the current time and no splash screen, and Back still does nothing. On Android 10 and 11, the empty background of the app can show for a moment first.
+6. Run `adb logcat -d -s StrictMode`. Expected: no entry whose stack names `io.github.ivandietta.tengwarminimal`.
+
+Afterwards, choose the previous home app in the same screen as in step 2.

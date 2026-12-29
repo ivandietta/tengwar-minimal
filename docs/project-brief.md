@@ -96,10 +96,11 @@ The ADRs in `docs/decisions/` hold the context and consequences, one per area, a
 
 **Launcher**
 
-- The activity declares the `HOME` and `DEFAULT` categories. Asking to become the default goes through `RoleManager` with `ROLE_HOME`.
-- Pressing Home while the launcher is showing delivers a new intent: return to the main page. Back does nothing on the main page.
+- The activity declares the `HOME` and `DEFAULT` categories. Asking to become the default goes through `RoleManager` with `ROLE_HOME`. Android then starts another activity for Home; the one that asked stays in Recents and gets the answer only when the user returns to it.
+- The activity is `singleTask`: pressing Home while the launcher is showing delivers a new intent to it and closes what the app opened in the same task. Return to the main page.
+- Back does nothing on the main page of the home app (design spec, 4.1). The intent that created the activity says whether it is the home app, because that activity also receives the intent of the app's icon. `enableOnBackInvokedCallback` turns predictive back on from Android 13; without it, apps get it only from Android 16.
 - The app list updates on install, uninstall and update without a restart (`LauncherApps.Callback`). Work-profile apps must at least not crash the list.
-- The launcher process is restarted often. Keep startup light: nothing slow on the main thread, and no loading state when returning home.
+- The launcher process is restarted often, and `stateNotNeeded` lets Android restart Home in place. Keep startup light: nothing slow on the main thread, and no loading state when returning home. In debug builds, StrictMode logs disk and network access on the main thread.
 - Home's swipes compete with the system gestures: with gesture navigation, a swipe right from the left edge is Back, and a swipe up from the bottom edge is Home. Respect the system gesture insets.
 
 **Clock**
