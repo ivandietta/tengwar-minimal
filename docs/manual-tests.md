@@ -44,5 +44,4 @@ On an emulator or device with API 29 or later, after `./gradlew installDebug`. N
 4. On Home, go back a few times, with the button or the gesture. Expected: nothing happens.
 5. Restart the process: in Settings > Apps > Tengwar Minimal, tap "Force stop", then press Home. Expected: Home opens with the current time and no splash screen, and Back still does nothing. On Android 10 and 11, the empty background of the app can show for a moment first.
 6. With the debug build, run `adb logcat -d -s StrictMode`. Expected: no entry whose stack names `io.github.ivandietta.tengwarminimal`.
-
-Afterwards, choose the previous home app in the same screen as in step 2.
+7. Choose the previous home app in the same screen as in step 2, open Tengwar Minimal from its icon and go back. Expected: Back leaves the app again.

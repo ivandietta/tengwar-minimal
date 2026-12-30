@@ -28,6 +28,6 @@ Use the emulator, not the maintainer's phone, unless they ask: `layout` and `inp
 
    Before API 33, change the system language in Settings instead. The time zone and the 24-hour format are in `docs/manual-tests.md`.
 6. **Look for crashes.** In `adb logcat -d -b crash`, only the entries that name `io.github.ivandietta.tengwarminimal` count: the emulator's own processes crash too.
-7. **Leave the emulator as it was.** Set back every value you changed, and run `android emulator stop <name>` only if you started it. Report what you checked, on which device, and what you saw.
+7. **Leave the emulator as it was.** Set back every value you changed. If you started it, wait 15 seconds and run `android emulator stop <name>`: stopping it sooner can lose the last change or install, which Android saves a few seconds later. Report what you checked, on which device, and what you saw.
 
 When a step here fails, find what works and propose the correction to the maintainer.

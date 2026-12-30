@@ -1,9 +1,13 @@
 package io.github.ivandietta.tengwarminimal
 
 import android.app.Application
+import android.app.role.RoleManager
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.Process
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.lifecycle.Lifecycle
+import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
@@ -12,8 +16,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.Robolectric
-import org.robolectric.android.controller.ActivityController
+import org.robolectric.shadows.ShadowRoleManager
 
 @RunWith(AndroidJUnit4::class)
 class MainActivityTest {
@@ -34,37 +37,60 @@ class MainActivityTest {
 
     @Test
     fun back_asTheHomeApp_staysOnHome() {
-        open(intentWith(Intent.CATEGORY_HOME)).use { assertFalse(it.backCloses()) }
+        chooseItAsTheHomeApp()
+
+        ActivityScenario.launch(MainActivity::class.java).use { assertFalse(it.backCloses()) }
     }
 
     @Test
-    fun back_asTheHomeAppReopenedFromItsIcon_staysOnHome() {
-        open(intentWith(Intent.CATEGORY_HOME)).use { home ->
-            home.newIntent(intentWith(Intent.CATEGORY_LAUNCHER))
-            composeRule.waitForIdle()
+    fun back_whenItIsNotTheHomeApp_leavesTheApp() {
+        ActivityScenario.launch(MainActivity::class.java).use { assertTrue(it.backCloses()) }
+    }
 
-            assertFalse(home.backCloses())
-            // Android recreates an activity, such as for a new theme, with the intent it holds.
-            open(home.get().intent).use { assertFalse(it.backCloses()) }
+    @Test
+    fun back_onceChosenAsTheHomeApp_staysOnHome() {
+        ActivityScenario.launch(MainActivity::class.java).use {
+            it.moveToState(Lifecycle.State.CREATED)
+            chooseItAsTheHomeApp()
+            it.moveToState(Lifecycle.State.RESUMED)
+
+            assertFalse(it.backCloses())
         }
     }
 
     @Test
-    fun back_openedFromItsIcon_leavesTheApp() {
-        open(intentWith(Intent.CATEGORY_LAUNCHER)).use { assertTrue(it.backCloses()) }
+    fun back_onceAnotherHomeAppIsChosen_leavesTheApp() {
+        chooseItAsTheHomeApp()
+
+        ActivityScenario.launch(MainActivity::class.java).use {
+            it.moveToState(Lifecycle.State.CREATED)
+            chooseAnotherHomeApp()
+            it.moveToState(Lifecycle.State.RESUMED)
+
+            assertTrue(it.backCloses())
+        }
     }
 
-    private fun intentWith(category: String): Intent = Intent(Intent.ACTION_MAIN)
-        .addCategory(category)
-        .setClass(application, MainActivity::class.java)
+    private fun chooseItAsTheHomeApp() = ShadowRoleManager.addRoleHolder(
+        RoleManager.ROLE_HOME,
+        application.packageName,
+        Process.myUserHandle(),
+    )
 
-    // Not ActivityScenario, which waits forever for an activity whose intent changes.
-    private fun open(intent: Intent): ActivityController<MainActivity> =
-        Robolectric.buildActivity(MainActivity::class.java, intent).setup()
+    private fun chooseAnotherHomeApp() = ShadowRoleManager.removeRoleHolder(
+        RoleManager.ROLE_HOME,
+        application.packageName,
+        Process.myUserHandle(),
+    )
 
     /** Goes back once, and says whether that closes the activity. */
-    private fun ActivityController<MainActivity>.backCloses(): Boolean {
-        get().onBackPressedDispatcher.onBackPressed()
-        return get().isFinishing
+    private fun ActivityScenario<MainActivity>.backCloses(): Boolean {
+        composeRule.waitForIdle()
+        var closes = false
+        onActivity {
+            it.onBackPressedDispatcher.onBackPressed()
+            closes = it.isFinishing
+        }
+        return closes
     }
 }
