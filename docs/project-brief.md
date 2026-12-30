@@ -90,7 +90,7 @@ The ADRs in `docs/decisions/` hold the context and consequences, one per area, a
 | Dependencies | Open-source only, in the Gradle version catalog; no Google Play services, analytics, crash reporting or ads SDKs. The build checks every library's license against an allowlist ([ADR-0002](decisions/0002-build-logic-and-quality-gates.md)) | Follows from principle 1 and keeps F-Droid possible. |
 | Dependency updates | Dependabot, monthly, for the pinned GitHub Actions and the Gradle version catalog and wrapper ([ADR-0002](decisions/0002-build-logic-and-quality-gates.md)) | Pinned versions stay current, and each update goes through CI and review like any other change. |
 | Static analysis | Kotlin and Android Lint warnings fail the build; ktlint with Compose Rules formats and checks the Kotlin of every project ([ADR-0002](decisions/0002-build-logic-and-quality-gates.md)) | A warning is fixed in the pull request that causes it, and style never comes up in review. |
-| Build | Gradle Kotlin DSL, a version catalog, convention plugins in `build-logic` and a settings plugin in `build-logic-settings`; Java and Kotlin compile for Java 11 ([ADR-0002](decisions/0002-build-logic-and-quality-gates.md)) | Shared configuration comes from one place, every project gets the boundary and formatting checks, and versions come from current stable releases. |
+| Build | Gradle Kotlin DSL, a version catalog, convention plugins in `build-logic` and a settings plugin in `build-logic-settings`; Java and Kotlin compile for Java 11; R8 optimizes the whole release build ([ADR-0002](decisions/0002-build-logic-and-quality-gates.md)) | Shared configuration comes from one place, every project gets the boundary and formatting checks, and versions come from current stable releases. |
 
 ## 6. Platform notes and calculation rules
 
@@ -252,7 +252,7 @@ The [AI workflow log](ai-workflow.md) is the raw material for section 11.
 
 - **Channel:** GitHub Releases. Pre-releases for v0.x, a full release for v1.0.0.
 - **Versioning:** semantic versions, a `versionCode` that always increases, and a `CHANGELOG.md` with user-visible changes.
-- **Signing:** one release keystore, created once, kept out of the repository and backed up in two places. If it is lost, existing installs cannot be updated. From v0.1.0, a pushed tag makes CI build the release, sign it from repository secrets and publish it with its SHA-256 checksum.
+- **Signing:** one release keystore, created once, kept out of the repository and backed up in two places. If it is lost, existing installs cannot be updated. From v0.1.0, a pushed tag makes CI build the release, sign it from repository secrets and publish it with its SHA-256 checksum. A release build made anywhere else is signed with the debug key, only so that it can be installed and tested.
 - **Application ID:** permanent in practice. Changing it makes Android treat the app as a different one.
 - **Developer verification:** [Google's developer verification](https://support.google.com/android-developer-console/answer/16561738) is rolling out from September 2026 and is planned to cover every app on certified devices worldwide in 2027, sideloaded ones included; an APK from an unverified developer then needs a one-time "advanced flow" or ADB to install. A limited-distribution account is free (up to 20 devices) and a full one costs US$25; check the rules again before v1.0.0 (section 12).
 

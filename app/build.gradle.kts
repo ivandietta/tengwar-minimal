@@ -23,9 +23,12 @@ android {
 
     buildTypes {
         release {
+            // The debug key, so that the release build can be installed and tested. Published
+            // releases are signed with the release key (brief, section 10).
+            signingConfig = signingConfigs.getByName("debug")
+            // R8 optimizes the whole app: no packageScope (ADR-0002).
             optimization {
                 enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
             }
         }
     }
