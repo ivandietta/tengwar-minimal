@@ -35,8 +35,9 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
+      # The release build too, since only that one goes through R8 (ADR-0002).
       - name: Build
-        run: ./gradlew assembleDebug
+        run: ./gradlew assembleDebug assembleRelease
 
       - name: Unit tests
         run: ./gradlew testDebugUnitTest

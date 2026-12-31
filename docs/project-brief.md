@@ -90,16 +90,17 @@ The ADRs in `docs/decisions/` hold the context and consequences, one per area, a
 | Dependencies | Open-source only, in the Gradle version catalog; no Google Play services, analytics, crash reporting or ads SDKs. The build checks every library's license against an allowlist ([ADR-0002](decisions/0002-build-logic-and-quality-gates.md)) | Follows from principle 1 and keeps F-Droid possible. |
 | Dependency updates | Dependabot, monthly, for the pinned GitHub Actions and the Gradle version catalog and wrapper ([ADR-0002](decisions/0002-build-logic-and-quality-gates.md)) | Pinned versions stay current, and each update goes through CI and review like any other change. |
 | Static analysis | Kotlin and Android Lint warnings fail the build; ktlint with Compose Rules formats and checks the Kotlin of every project ([ADR-0002](decisions/0002-build-logic-and-quality-gates.md)) | A warning is fixed in the pull request that causes it, and style never comes up in review. |
-| Build | Gradle Kotlin DSL, a version catalog, convention plugins in `build-logic` and a settings plugin in `build-logic-settings`; Java and Kotlin compile for Java 11 ([ADR-0002](decisions/0002-build-logic-and-quality-gates.md)) | Shared configuration comes from one place, every project gets the boundary and formatting checks, and versions come from current stable releases. |
+| Build | Gradle Kotlin DSL, a version catalog, convention plugins in `build-logic` and a settings plugin in `build-logic-settings`; Java and Kotlin compile for Java 11; R8 optimizes the whole release build ([ADR-0002](decisions/0002-build-logic-and-quality-gates.md)) | Shared configuration comes from one place, every project gets the boundary and formatting checks, and versions come from current stable releases. |
 
 ## 6. Platform notes and calculation rules
 
 **Launcher**
 
-- The activity declares the `HOME` and `DEFAULT` categories. Asking to become the default goes through `RoleManager` with `ROLE_HOME`.
-- Pressing Home while the launcher is showing delivers a new intent: return to the main page. Back does nothing on the main page.
+- The activity declares the `HOME` and `DEFAULT` categories. Asking to become the default goes through `RoleManager` with `ROLE_HOME`. Android then starts another activity for Home; the one that asked stays in Recents and gets the answer only when the user returns to it.
+- The activity is `singleTask`: pressing Home while the launcher is showing delivers a new intent to it and closes what the app opened in the same task. Return to the main page.
+- Back does nothing on the main page of the home app (design spec, 4.1). The activity asks `RoleManager` whether the app holds the home role each time it resumes, because the user can choose another home app while the activity stays alive. `enableOnBackInvokedCallback` turns predictive back on from Android 13; without it, apps get it only from Android 16.
 - The app list updates on install, uninstall and update without a restart (`LauncherApps.Callback`). Work-profile apps must at least not crash the list.
-- The launcher process is restarted often. Keep startup light: nothing slow on the main thread, and no loading state when returning home.
+- The launcher process is restarted often, and `stateNotNeeded` lets Android restart Home in place. Keep startup light: nothing slow on the main thread, and no loading state when returning home. In debug builds, StrictMode logs disk and network access on the main thread.
 - Home's swipes compete with the system gestures: with gesture navigation, a swipe right from the left edge is Back, and a swipe up from the bottom edge is Home. Respect the system gesture insets.
 
 **Clock**
@@ -251,7 +252,7 @@ The [AI workflow log](ai-workflow.md) is the raw material for section 11.
 
 - **Channel:** GitHub Releases. Pre-releases for v0.x, a full release for v1.0.0.
 - **Versioning:** semantic versions, a `versionCode` that always increases, and a `CHANGELOG.md` with user-visible changes.
-- **Signing:** one release keystore, created once, kept out of the repository and backed up in two places. If it is lost, existing installs cannot be updated. From v0.1.0, a pushed tag makes CI build the release, sign it from repository secrets and publish it with its SHA-256 checksum.
+- **Signing:** one release keystore, created once, kept out of the repository and backed up in two places. If it is lost, existing installs cannot be updated. From v0.1.0, a pushed tag makes CI build the release, sign it from repository secrets, check that its certificate is the release key's, and publish it with its SHA-256 checksum. A release build made without that key is signed with the debug key, only so that it can be installed and tested; whoever installed one could not update to a published release.
 - **Application ID:** permanent in practice. Changing it makes Android treat the app as a different one.
 - **Developer verification:** [Google's developer verification](https://support.google.com/android-developer-console/answer/16561738) is rolling out from September 2026 and is planned to cover every app on certified devices worldwide in 2027, sideloaded ones included; an APK from an unverified developer then needs a one-time "advanced flow" or ADB to install. A limited-distribution account is free (up to 20 devices) and a full one costs US$25; check the rules again before v1.0.0 (section 12).
 

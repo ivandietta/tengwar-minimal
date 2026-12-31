@@ -11,7 +11,7 @@ Where things are:
 
 ## Commands
 
-- Build: `./gradlew assembleDebug`
+- Build: `./gradlew assembleDebug`, or `./gradlew assembleRelease` for the release build, which goes through R8
 - Unit tests: `./gradlew testDebugUnitTest`
 - One test class: `./gradlew testDebugUnitTest --tests "*.ClassNameTest"`
 - Lint: `./gradlew lintDebug`
@@ -21,7 +21,7 @@ Where things are:
 - License check: `./gradlew licensee`
 - Module boundary check: `./gradlew checkModuleBoundaries`
 - Build logic tests: `./gradlew :build-logic:convention:check :build-logic-settings:convention:check`
-- Install: `./gradlew installDebug`
+- Install: `./gradlew installDebug`, or `./gradlew installRelease` for the release build
 - Instrumented tests, on a device or emulator: `./gradlew connectedDebugAndroidTest`
 - In Windows PowerShell or cmd, use `.\gradlew.bat` in place of `./gradlew`.
 

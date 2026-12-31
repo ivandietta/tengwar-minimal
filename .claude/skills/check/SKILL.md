@@ -16,7 +16,7 @@ It fixes what it can and fails on what it cannot, such as a line that is too lon
 Then run all checks in one Gradle invocation from the repository root. `--continue` keeps going after a failure, so one failing check does not hide another:
 
 ```
-./gradlew assembleDebug testDebugUnitTest lintDebug ktlintCheck checkKotlinFormatCoverage checkPermissions licensee checkModuleBoundaries :build-logic:convention:check :build-logic-settings:convention:check --continue
+./gradlew assembleDebug assembleRelease testDebugUnitTest lintDebug ktlintCheck checkKotlinFormatCoverage checkPermissions licensee checkModuleBoundaries :build-logic:convention:check :build-logic-settings:convention:check --continue
 ```
 
 In Windows PowerShell or cmd, use `.\gradlew.bat` in place of `./gradlew`. If Gradle cannot start because the JDK it finds is older than 17, point `JAVA_HOME` at a newer one, such as the JDK bundled with Android Studio, and say so.
