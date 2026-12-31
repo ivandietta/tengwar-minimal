@@ -11,3 +11,4 @@ User-visible changes to Tengwar Minimal. The format follows [Keep a Changelog](h
 - The app icon, which follows themed icons on Android 13 and later.
 - Home shows the clock and the date, in the phone's time format and language. Tapping the clock opens the alarms, and tapping the date opens the calendar. Some clock apps show their alarms only to apps with the "set an alarm" permission, which Android grants at install.
 - Tengwar Minimal can be the phone's home app: choose it in Android's settings, under the default apps. The Home button then opens it, and Back does nothing there.
+- All apps: swipe up on Home for the list of every app, in alphabetical order, and tap one to open it. The list follows the apps that are installed, removed and updated. Work apps carry a "Work" tag, and cloned apps a "Clone" tag (before Android 15, cloned apps can carry the "Work" tag).

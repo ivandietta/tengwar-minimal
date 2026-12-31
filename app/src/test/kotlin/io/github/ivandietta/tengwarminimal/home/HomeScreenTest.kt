@@ -5,19 +5,26 @@ import android.content.ComponentName
 import android.content.Intent
 import android.content.IntentFilter
 import android.provider.AlarmClock
-import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertContentDescriptionContains
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.test.performCustomAccessibilityActionWithLabel
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
+import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeRight
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.ivandietta.tengwarminimal.core.designsystem.theme.TengwarMinimalTheme
 import io.github.ivandietta.tengwarminimal.core.platform.time.ClockTime
+import io.github.ivandietta.tengwarminimal.textLayoutResult
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneOffset
@@ -38,6 +45,8 @@ class HomeScreenTest {
     val composeRule = createComposeRule()
 
     private val application: Application = ApplicationProvider.getApplicationContext()
+    private var swipesUp = 0
+    private var otherWaysToAllApps = 0
 
     @Test
     fun clock_24HourFormat_showsHoursAndMinutes() {
@@ -133,19 +142,86 @@ class HomeScreenTest {
         assertTrue(intent.selector!!.hasCategory(Intent.CATEGORY_APP_CALENDAR))
     }
 
-    private fun showHome(at: String, is24HourFormat: Boolean = true) {
+    @Test
+    fun swipeUp_flick_opensAllAppsOnce() {
+        showHome()
+
+        composeRule.onRoot().performTouchInput { swipeUp() }
+
+        assertEquals(1, swipesUp)
+        assertEquals(0, otherWaysToAllApps)
+    }
+
+    @Test
+    fun swipeUp_startedOnTheHint_opensAllApps() {
+        showHome(showSwipeUpHint = true)
+
+        composeRule.onNodeWithText("Swipe up for apps")
+            .performTouchInput { swipeUp(endY = -200.dp.toPx()) }
+
+        assertEquals(1, swipesUp)
+        assertEquals(0, otherWaysToAllApps)
+    }
+
+    @Test
+    fun swipe_downOrToTheSide_doesNotOpenAllApps() {
+        showHome()
+
+        composeRule.onRoot().performTouchInput {
+            swipeDown()
+            swipeLeft()
+            swipeRight()
+        }
+
+        assertEquals(0, swipesUp)
+    }
+
+    @Test
+    fun hint_shown_opensAllAppsWithATap() {
+        showHome(showSwipeUpHint = true)
+
+        composeRule.onNodeWithText("Swipe up for apps")
+            .assertIsDisplayed()
+            .assertHeightIsAtLeast(48.dp)
+            .performClick()
+
+        assertEquals(1, otherWaysToAllApps)
+        assertEquals(0, swipesUp)
+    }
+
+    @Test
+    fun hint_gestureAlreadyUsed_isNotShown() {
+        showHome(showSwipeUpHint = false)
+
+        composeRule.onNodeWithText("Swipe up for apps").assertDoesNotExist()
+    }
+
+    @Test
+    @OptIn(ExperimentalTestApi::class)
+    fun talkBackAction_onTheClockAndTheDate_opensAllApps() {
+        showHome(at = "2026-12-01T09:41")
+
+        listOf("09:41", "Tuesday December 1").forEach {
+            composeRule.onNodeWithText(it).performCustomAccessibilityActionWithLabel("All apps")
+        }
+
+        assertEquals(2, otherWaysToAllApps)
+    }
+
+    private fun showHome(
+        at: String = "2026-12-01T09:41",
+        is24HourFormat: Boolean = true,
+        showSwipeUpHint: Boolean = false,
+    ) {
         val clockTime = ClockTime(LocalDateTime.parse(at).atZone(ZoneOffset.UTC), is24HourFormat)
         composeRule.setContent {
             TengwarMinimalTheme {
-                HomeScreen(uiState = HomeUiState(clockTime))
+                HomeScreen(
+                    uiState = HomeUiState(clockTime, showSwipeUpHint),
+                    onSwipeUp = { swipesUp++ },
+                    onOpenAllApps = { otherWaysToAllApps++ },
+                )
             }
         }
-    }
-
-    private fun SemanticsNodeInteraction.textLayoutResult(): TextLayoutResult {
-        val results = mutableListOf<TextLayoutResult>()
-        val getTextLayoutResult = fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult]
-        assertTrue(getTextLayoutResult.action?.invoke(results) == true)
-        return results.single()
     }
 }

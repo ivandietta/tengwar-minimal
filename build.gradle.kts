@@ -9,6 +9,8 @@ plugins {
     alias(libs.plugins.ksp) apply false
     alias(libs.plugins.ktlint) apply false
     alias(libs.plugins.licensee) apply false
+    // Not from a convention plugin: the app applies it itself. It needs the same Kotlin plugin.
+    alias(libs.plugins.kotlin.serialization) apply false
     // ktlint for the root project's own build scripts.
     id("tengwar.kotlin.format")
 }

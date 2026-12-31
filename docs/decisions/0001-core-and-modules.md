@@ -1,6 +1,6 @@
 # 0001. Core and modules
 
-Last changed: 2026-12-20
+Last changed: 2026-12-31
 
 ## Context
 
@@ -14,7 +14,7 @@ Tengwar Minimal ships three features in v1 (screen time, habits and a pause befo
 
 | Module | Contents |
 |---|---|
-| `:app` | The core screens and the composition root |
+| `:app` | The core screens, the core's data and the composition root |
 | `:core:design-system` | Tokens, type and shared components |
 | `:core:model` | Types shared across modules |
 | `:core:platform` | Wrappers for `LauncherApps`, the clock and the time zone |
@@ -27,9 +27,13 @@ A module depends only on `:core:*`: never on another module, and never on `:app`
 
 **Extension points.** `:core:modules-api` defines one small interface per capability: the module's description and the access it needs, a Home card source, screens, a Settings section, a launch interceptor, a habit signal source, and hooks for when the module is turned on or off. A module implements only the ones it needs and binds them into Hilt sets with `@IntoSet`; the core injects the sets. The exact interfaces are designed in M1.
 
+**Screens.** The app has one Navigation 3 back stack, with Home always at the bottom. A screen is a key, a `@Serializable` `NavKey`, and an entry that draws it. An extension function on `EntryProviderScope<NavKey>` adds the entries: `coreScreens` adds the core's, and each module binds one of its own into a Hilt set, as Android's guide to modular navigation does.
+
+`MainActivity` owns the back stack and saves it, instead of the composition (`rememberNavBackStack`). When Android creates the activity again, the intent of the Home button arrives before the activity has a composition, and Home must still win over the screens that were open.
+
 **Home cards are data.** A module emits a card model (a stat with optional bars, a row of habits, a line of text) and the core draws it with the design system. If a module's card flow fails, the core shows that card's empty state and Home keeps working. Full screens are the module's own composables.
 
-**Data.** Each module owns one Room database and one DataStore. Modules share data only through extension points; no query crosses modules.
+**Data.** Each module owns one Room database and one DataStore. Modules share data only through extension points; no query crosses modules. The core has a DataStore of its own, in `:app`: one `@Serializable` class, `CoreData`, stored as JSON. Unlike Preferences DataStore, it can hold a list, such as the pinned apps in their order.
 
 **Habits as a hub.** Any module can publish daily signals, such as "screen time under 2 h", and the Habits module turns them into automatic habits. A signal evaluates a day as met, not met, pending (the day is not over) or unknown (the access it needs is missing).
 

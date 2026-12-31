@@ -46,3 +46,21 @@ On an emulator or device with API 29 or later, after `./gradlew installDebug`. N
 6. Choose the previous home app in the same screen as in step 2, open Tengwar Minimal from its icon and go back. Expected: Back leaves the app again.
 
 On the debug build only, finish with `adb logcat -d -s StrictMode`. Expected: no entry whose stack names `io.github.ivandietta.tengwarminimal`.
+
+## M1: All apps
+
+On an emulator or device with API 29 or later, after `./gradlew installDebug`, with Tengwar Minimal as the home app. To see the hint again, clear the app's storage in its App info.
+
+1. On Home, tap "Swipe up for apps". Expected: the list slides up, in alphabetical order and without Tengwar Minimal. Go back. Expected: it slides down, and Home still shows the hint.
+2. Swipe up from the middle of Home. Expected: the list opens. Go back. Expected: the hint is gone, and it does not come back after a "Force stop". With gesture navigation, a swipe up from the bottom edge is still Android's own gesture.
+3. With the list open, install an app, update it and uninstall it, such as with `adb install -r` and `adb uninstall`. Expected: its row appears, changes and goes while you watch.
+4. Scroll down and tap an app. Expected: it opens. Go back. Expected: the list is where it was. Tap an app again and press Home. Expected: Home shows at once, never the list, and the next swipe up opens the list from its top.
+5. Repeat step 4, and run `adb shell am kill io.github.ivandietta.tengwarminimal` each time an app has opened, so that Android has to create the launcher again. Expected: the same.
+6. Add a work profile. On an emulator, run `adb shell pm create-user --profileOf 0 --managed Work`, and then `adb shell am start-user` with the number that it prints. Expected: its apps appear in the open list with the "Work" tag, after the user's own apps with the same name, and a tap opens them in that profile (the status bar or the app switcher marks it). Then run `adb shell pm remove-user` with the same number. Expected: they go.
+7. On Android 15 or later, repeat step 6 with `--user-type android.os.usertype.profile.CLONE` in place of `--managed`. Expected: the tag is "Clone".
+8. Change the phone's language. Expected: the names and their order follow it.
+9. With gesture navigation on Android 14 or later, drag slowly from the side edge with the list open. Expected: the list goes down with the finger, over Home; dragging back leaves it open.
+10. Turn on TalkBack, touch the clock and open its actions. Expected: "All apps" is one of them, and opens the list, which TalkBack announces. A work app is read with its name and its tag.
+11. Set the font size and the display size to the largest. Expected: long names go on to more lines, the tags stay whole, and no text is clipped.
+
+On the debug build only, finish with the StrictMode check of the section above.
