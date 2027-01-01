@@ -1,5 +1,6 @@
 package io.github.ivandietta.tengwarminimal.core.platform.time
 
+import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZoneOffset
@@ -35,6 +36,14 @@ class FakeDeviceClock(
     fun setTime(time: Instant) {
         offsetMillis = time.toEpochMilli() - scheduler.currentTime
         _changes.tryEmit(Unit)
+    }
+
+    /**
+     * Moves the time on by [duration] as when the device sleeps: what waits on [scheduler] doesn't
+     * count that time, and nothing announces it.
+     */
+    fun sleep(duration: Duration) {
+        offsetMillis += duration.toMillis()
     }
 
     /** Moves the device to [zone]. */

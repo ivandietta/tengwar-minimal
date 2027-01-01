@@ -80,7 +80,7 @@ A unit test in `:core:design-system` checks every pair. Lists have no divider co
 | supporting | 14 / 20 sp | 400 | 0 | Secondary text in lists |
 | onboardingTitle | 32 / 40 sp | 600 | −0.5 sp | Onboarding step titles |
 | appListItem | 20 / 28 sp | 400 | 0 | Rows of All apps |
-| tag | 12 / 16 sp | 500 | 0 | The "Work" tag |
+| tag | 12 / 16 sp | 500 | 0 | The "Work" and "Clone" tags |
 
 Inter's optical size (the variable font's `opsz` axis, 14 to 32) follows the text size, as CSS's `font-optical-sizing: auto` does: large text such as the clock gets Inter's display design.
 
@@ -151,8 +151,9 @@ Top to bottom: clock, date, module cards, flexible space, pinned apps, gesture h
 ### 4.2 All apps (`all-apps.png`, wireframe)
 
 - Search field at the top, with the placeholder "Search apps" and a 2 dp underline. The keyboard opens on entry and closes when the list scrolls. Enter opens the first result.
-- Alphabetical text list, 48 dp rows, 20 sp. No alphabetical index.
-- Work-profile apps carry a "Work" tag: 12 sp, 1 dp outline, 4 dp radius.
+- Alphabetical text list, 48 dp rows, 20 sp. No alphabetical index. Tengwar Minimal itself is not in it.
+- Work-profile apps carry a "Work" tag, and cloned apps a "Clone" tag: 12 sp, 1 dp outline, 4 dp radius. Of the apps with the same name, the user's own goes first, then the clone, then the work one.
+- The screen slides up over Home, and back down when it closes, in 250 ms; from Android 14, the back gesture drags it down. After opening an app, Back returns to the list where it was, and the Home button to Home, which shows at once.
 - Apps flagged for the pause show the pause mark and open the Pause screen.
 - A "Tengwar settings" entry opens Settings.
 - Long-press menu (not drawn): Pin to Home or Unpin, Pause before opening (while the Pause module is on), App info, Uninstall.

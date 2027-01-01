@@ -1,6 +1,6 @@
 # 0002. Build logic and quality gates
 
-Last changed: 2026-12-29
+Last changed: 2027-01-01
 
 ## Context
 
@@ -30,7 +30,7 @@ The settings that every Android module shares (SDK levels, Java version, test ru
 
 **Hilt.** `tengwar.android.hilt` runs Hilt's annotation processor with KSP, since AGP's built-in Kotlin does not support kapt. A spike in December 2026 ran Hilt 2.61 and KSP 2.3.16 on this build, with the configuration cache on and warnings as errors, and found one failure: Hilt 2.61 reads Kotlin metadata with `kotlin-metadata-jvm` 2.3.21, which cannot read Kotlin 2.5's (google/dagger#5415). As a Dagger maintainer suggests there, the plugin adds a constraint to the `ksp` configuration that raises the library to the catalog's Kotlin version, on the processor's classpath only, so the APK never holds it. Remove the constraint, and the `kotlin-metadata-jvm` alias in the version catalog, once Hilt asks for that version or a later one: `./gradlew :app:dependencyInsight --configuration kspDebugKotlinProcessorClasspath --dependency kotlin-metadata-jvm` then shows the version under `dagger-compiler` with no arrow (`->`) to a newer one.
 
-**Robolectric.** Unit tests that run Android code, such as the Compose UI tests that the quality bar asks for (brief, section 8), run on Robolectric with the other unit tests, through `tengwar.android.robolectric`, with Android resources included, as Android's guide to Robolectric asks. Robolectric runs them at the app's target SDK only, its default; the minimum SDK is checked on an emulator, since each other level would double the run and download another Android jar of several hundred MB. Robolectric measures text for real only in its native graphics mode, so a test of whether text fits turns it on with `@GraphicsMode(NATIVE)`.
+**Robolectric.** Unit tests that run Android code, such as the Compose UI tests that the quality bar asks for (brief, section 8), run on Robolectric with the other unit tests, through `tengwar.android.robolectric`, with Android resources included, as Android's guide to Robolectric asks. Robolectric runs them at the app's target SDK only, its default, since each other level would double the run and download another Android jar of more than 100 MB. Code that only older versions of Android run still gets tests: each one sets `Build.VERSION.SDK_INT` to the older version, with Robolectric's `ReflectionHelpers`, and Robolectric puts the real one back when the test ends. They show which way the app's code goes, not how the older version behaves, so the minimum SDK is also checked on an emulator. Robolectric measures text for real only in its native graphics mode, so a test of whether text fits turns it on with `@GraphicsMode(NATIVE)`.
 
 **Release build.** R8 optimizes the whole app in full mode, code and resources, as Android's guide to app optimization asks of a release build. AGP brings the default rules, and the app's own go in `app/src/main/keepRules`. The build does not use `packageScope`, which limits R8 to some packages: Android's guide calls it an experimental first step for apps that do not use R8 yet, and with AGP 9.5.3 it built an app that crashed when it opened.
 

@@ -4,4 +4,12 @@
     <string name="home_open_alarms">Open alarms</string>
     <!-- What TalkBack says a tap on Home's date does: "double-tap to open calendar". -->
     <string name="home_open_calendar">Open calendar</string>
+    <!-- Hint at the bottom of Home, next to an up arrow. Tapping it opens All apps too. -->
+    <string name="home_swipe_up_hint">Swipe up for apps</string>
+    <!-- Name of the screen that lists every app. Also the TalkBack action on Home that opens it. -->
+    <string name="all_apps_title">All apps</string>
+    <!-- Tag next to the name of a cloned app, a second copy that the user keeps for another account. -->
+    <string name="all_apps_clone_tag">Clone</string>
+    <!-- Tag next to the name of an app of the work profile. -->
+    <string name="all_apps_work_tag">Work</string>
 </resources>
