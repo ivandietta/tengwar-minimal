@@ -1,6 +1,5 @@
 package io.github.ivandietta.tengwarminimal
 
-import android.app.Application
 import android.app.role.RoleManager
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -11,9 +10,14 @@ import androidx.compose.ui.semantics.SemanticsProperties.PaneTitle
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performCustomAccessibilityActionWithLabel
+import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -22,6 +26,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -31,13 +36,21 @@ import org.robolectric.shadows.ShadowRoleManager
 
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)
-@Config(qualifiers = "en-rUS")
+@Config(application = TengwarApplication::class, qualifiers = "en-rUS")
 class MainActivityTest {
     @get:Rule
     val composeRule = createEmptyComposeRule()
 
-    private val application: Application = ApplicationProvider.getApplicationContext()
+    private val application: TengwarApplication = ApplicationProvider.getApplicationContext()
     private val homeIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+
+    /** See robolectric.properties: the application is still reading them when it is created. */
+    @Before
+    fun waitForTheInstalledApps() {
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            application.installedApps.apps.value != null
+        }
+    }
 
     @Test
     fun homeIntent_resolvesToTheActivity() {
@@ -169,6 +182,55 @@ class MainActivityTest {
             assertAllAppsIsOpen(false)
         }
     }
+
+    @Test
+    fun search_backFromAnotherApp_isStillThereWithTheKeyboardClosed() {
+        ActivityScenario.launch(MainActivity::class.java).use {
+            openAllApps()
+            searchField().assertIsFocused().performTextInput("cal")
+
+            it.moveToState(Lifecycle.State.CREATED)
+            it.moveToState(Lifecycle.State.RESUMED)
+
+            searchField().assertIsNotFocused().assertTextEquals("cal")
+        }
+    }
+
+    @Test
+    fun search_processClosedBehindAnotherApp_isStillThereWithTheKeyboardClosed() {
+        val savedState = Bundle()
+        Robolectric.buildActivity(MainActivity::class.java).use {
+            it.setup()
+            openAllApps()
+            searchField().performTextInput("cal")
+            composeRule.waitForIdle()
+            it.pause().stop().saveInstanceState(savedState)
+        }
+
+        Robolectric.buildActivity(MainActivity::class.java).use {
+            it.setup(savedState)
+
+            searchField().assertIsNotFocused().assertTextEquals("cal")
+        }
+    }
+
+    @Test
+    fun search_allAppsOpenedAgain_startsEmpty() {
+        ActivityScenario.launch(MainActivity::class.java).use {
+            openAllApps()
+            searchField().performTextInput("cal")
+            composeRule.waitForIdle()
+            it.onActivity { activity -> activity.onBackPressedDispatcher.onBackPressed() }
+            assertAllAppsIsOpen(false)
+
+            openAllApps()
+
+            // An empty field shows its hint.
+            searchField().assertIsFocused().assertTextEquals("", "Search apps")
+        }
+    }
+
+    private fun searchField() = composeRule.onNode(hasSetTextAction())
 
     /** Opens All apps with TalkBack's action, which Home has whether or not it shows the hint. */
     private fun openAllApps() {

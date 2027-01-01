@@ -29,6 +29,7 @@ private fun TengwarIconsPreview() {
             listOf(
                 TengwarIcons.back,
                 TengwarIcons.add,
+                TengwarIcons.clear,
                 TengwarIcons.arrowUp,
                 TengwarIcons.arrowRight,
                 TengwarIcons.chevronRight,

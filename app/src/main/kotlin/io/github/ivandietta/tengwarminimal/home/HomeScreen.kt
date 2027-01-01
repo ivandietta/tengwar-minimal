@@ -12,11 +12,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.mandatorySystemGestures
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Text
@@ -80,7 +81,10 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
 ) {
     // A swipe up from the bottom edge is Android's own Home gesture, so Home's starts above it.
-    val insets = WindowInsets.safeDrawing
+    // safeDrawing would add the keyboard: coming back from All apps, the hint would show above the
+    // closing keyboard and fall with it.
+    val insets = WindowInsets.systemBars
+        .union(WindowInsets.displayCutout)
         .union(WindowInsets.mandatorySystemGestures.only(WindowInsetsSides.Bottom))
     Column(
         modifier = modifier
