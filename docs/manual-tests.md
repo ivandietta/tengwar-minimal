@@ -73,10 +73,11 @@ On an emulator or device with API 29 or later, after `./gradlew installDebug`, w
 1. On Home, swipe up. Expected: the keyboard opens as the list slides up, with the search field right above it. The last row fades above the field.
 2. Type part of the name of an app, one letter at a time. Expected: the results follow each letter without a stutter and go up from the field, with the best match next to it, in bold. Tap the keyboard's arrow. Expected: that app opens. Go back. Expected: the same results, with the keyboard closed.
 3. Tap the cross. Expected: every app again, with the keyboard open. Type letters that no app has. Expected: "No apps found", right above the field.
-4. Delete the text and scroll the list. Expected: the keyboard closes and the field goes down with it, never behind it. At the end of the list, the last row doesn't fade. Tap the field. Expected: the keyboard opens.
-5. With the keyboard open, press Home. Expected: Home shows, and nothing on it moves while the keyboard closes. Swipe up. Expected: the field is empty.
-6. Search again, tap a result and run `adb shell am kill io.github.ivandietta.tengwarminimal`, so that Android has to create the launcher again. Go back. Expected: the same results, with the keyboard closed.
-7. Turn on TalkBack and open All apps. Expected: it reads "Search apps" for the field and "Clear search" for the cross, and says "No apps found" as soon as it shows.
-8. Set the font size and the display size to the largest. Expected: the field grows with its text, nothing is clipped, and the best match shows above the field with the keyboard open.
+4. With auto-rotate on, type a letter and turn the phone. Expected: the keyboard stays open, and the next letter goes on in the same text. Turn it back.
+5. Delete the text and scroll the list. Expected: the keyboard closes and the field goes down with it, never behind it. At the end of the list, the last row doesn't fade. Tap the field. Expected: the keyboard opens.
+6. With the keyboard open, press Home. Expected: Home shows, and nothing on it moves while the keyboard closes. Swipe up. Expected: the field is empty.
+7. Search again, tap a result and run `adb shell am kill io.github.ivandietta.tengwarminimal`, so that Android has to create the launcher again. Go back. Expected: the same results, with the keyboard closed.
+8. Turn on TalkBack and open All apps. Expected: it reads "Search apps" for the field and "Clear search" for the cross, and says "No apps found" as soon as it shows.
+9. Set the font size and the display size to the largest. Expected: the field grows with its text, nothing is clipped, and the best match shows above the field with the keyboard open.
 
 On the debug build only, finish with the StrictMode check of the default home app's section.

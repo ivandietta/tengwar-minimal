@@ -32,6 +32,28 @@ class AppSearchTest {
     }
 
     @Test
+    fun search_turkishDotlessI_isAnI() {
+        listOf("isik", "ışık", "IŞIK").forEach { query ->
+            assertEquals(query, listOf("Işık", "IŞIK TV"), search(query, "Işık", "IŞIK TV"))
+        }
+    }
+
+    @Test
+    fun search_otherScripts_findTheNameFromItsFirstLetter() {
+        val names = listOf("微信", "写真", "カメラ", "카메라", "ไลน์", "कैमरा", "كاميرا", "מצלמה", "Камера")
+        names.forEach { name ->
+            (1..name.length).forEach { length ->
+                assertEquals(listOf(name), search(name.take(length), "Camera", name))
+            }
+        }
+    }
+
+    @Test
+    fun search_twoScriptsInAName_bothCount() {
+        assertEquals(listOf("QQ音乐"), search("qq音", "QQ", "QQ音乐"))
+    }
+
+    @Test
     fun search_spacesAndPunctuation_areIgnored() {
         assertEquals(listOf("Wi-Fi Analyzer"), search("wifi", "Wi-Fi Analyzer"))
         assertEquals(listOf("WiFi Map"), search("wi-fi map", "WiFi Map"))
@@ -67,6 +89,24 @@ class AppSearchTest {
             listOf("(Not Boring) Weather", "Do Not Disturb"),
             search("not", "Do Not Disturb", "(Not Boring) Weather"),
         )
+        // Some names start with an invisible mark of the direction of the text.
+        assertEquals(
+            listOf("\u200EWhatsApp", "Say Whats"),
+            search("whats", "Say Whats", "\u200EWhatsApp"),
+        )
+    }
+
+    @Test
+    fun search_insideAWordWithMarksOrRareLetters_comesAfterAWordStart() {
+        // What comes before the match is a vowel sign, an accent and a letter of two characters.
+        assertEquals(listOf("गूगल मैप", "कैमरा"), search("म", "कैमरा", "गूगल मैप"))
+        assertEquals(listOf("La Mara", "Ca\u0301mara"), search("mara", "Ca\u0301mara", "La Mara"))
+        assertEquals(listOf("My Old Maps", "𝗕𝗼𝗹𝗱"), search("old", "𝗕𝗼𝗹𝗱", "My Old Maps"))
+    }
+
+    @Test
+    fun search_nameWithoutLetters_isNotFound() {
+        assertEquals(listOf("Maps"), search("m", "…", "Maps"))
     }
 
     @Test

@@ -31,6 +31,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowRoleManager
 
@@ -211,6 +212,21 @@ class MainActivityTest {
             it.setup(savedState)
 
             searchField().assertIsNotFocused().assertTextEquals("cal")
+        }
+    }
+
+    @Test
+    fun search_phoneTurns_goesOnInTheSameField() {
+        Robolectric.buildActivity(MainActivity::class.java).use {
+            it.setup()
+            openAllApps()
+            searchField().performTextInput("cal")
+            composeRule.waitForIdle()
+
+            RuntimeEnvironment.setQualifiers("+land")
+            it.configurationChange()
+
+            searchField().assertIsFocused().assertTextEquals("cal")
         }
     }
 

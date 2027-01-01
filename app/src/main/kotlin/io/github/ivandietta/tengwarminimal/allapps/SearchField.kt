@@ -42,9 +42,8 @@ import io.github.ivandietta.tengwarminimal.core.designsystem.icon.TengwarIcons
 import io.github.ivandietta.tengwarminimal.core.designsystem.theme.TengwarMinimalTheme
 
 /**
- * The search field of All apps (design spec, section 4.2), with the text of [state]. Its keyboard
- * opens with the screen, and [onGo] is its Go key. When the user leaves, for an app or for Home, it
- * closes, and it is still closed when they come back.
+ * The search field of All apps, with the text of [state]. [onGo] is the Go key of its keyboard,
+ * which opens and closes as the design spec says (section 4.2).
  */
 @Composable
 internal fun SearchField(state: TextFieldState, onGo: () -> Unit, modifier: Modifier = Modifier) {

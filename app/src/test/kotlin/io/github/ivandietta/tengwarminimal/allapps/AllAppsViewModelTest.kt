@@ -113,12 +113,14 @@ class AllAppsViewModelTest {
     }
 
     @Test
-    fun uiState_searchRestoredWithTheAppsRead_startsWithTheAppsFound() = runTest {
+    fun uiState_searchRestoredWithTheAppsRead_isEmptyUntilItSearches() = runTest {
         val installedApps = FakeInstalledApps(listOf(calculator, camera))
-
         val viewModel = viewModel(installedApps, savedSearch("cam"))
-
         assertEquals("cam", viewModel.query.text.toString())
+        assertEquals(AllAppsUiState(), viewModel.uiState.value)
+
+        runCurrent()
+
         assertEquals(AllAppsUiState(listOf(camera), query = "cam"), viewModel.uiState.value)
     }
 

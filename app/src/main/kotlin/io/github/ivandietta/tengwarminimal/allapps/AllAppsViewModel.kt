@@ -38,7 +38,10 @@ class AllAppsViewModel @Inject constructor(
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.Eagerly,
-            initialValue = toUiState(installedApps.apps.value, query.text.toString()),
+            // A search that comes back with the screen isn't for the main thread: it starts empty.
+            initialValue = AllAppsUiState(
+                if (query.text.isEmpty()) installedApps.apps.value.orEmpty() else emptyList(),
+            ),
         )
 
     fun open(id: AppId) {
@@ -57,12 +60,10 @@ class AllAppsViewModel @Inject constructor(
     }
 
     private suspend fun search(apps: List<InstalledApp>?, query: String): AllAppsUiState =
-        withContext(defaultDispatcher) { toUiState(apps, query) }
-
-    private fun toUiState(apps: List<InstalledApp>?, query: String): AllAppsUiState {
-        val found = apps?.search(query) ?: return AllAppsUiState(apps.orEmpty())
-        return AllAppsUiState(found, query)
-    }
+        withContext(defaultDispatcher) {
+            val found = apps?.search(query)
+            if (found == null) AllAppsUiState(apps.orEmpty()) else AllAppsUiState(found, query)
+        }
 
     private companion object {
         const val QUERY_KEY = "query"

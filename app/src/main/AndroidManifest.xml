@@ -16,9 +16,10 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.TengwarMinimal"
         tools:targetApi="33">
-        <!-- Why singleTask and stateNotNeeded: docs/project-brief.md, section 6. -->
+        <!-- Why configChanges, singleTask and stateNotNeeded: docs/project-brief.md, section 6. -->
         <activity
             android:name=".MainActivity"
+            android:configChanges="orientation|screenLayout|screenSize|smallestScreenSize"
             android:exported="true"
             android:launchMode="singleTask"
             android:stateNotNeeded="true"
