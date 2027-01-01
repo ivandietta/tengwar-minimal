@@ -25,7 +25,7 @@ Where things are:
 - Instrumented tests, on a device or emulator: `./gradlew connectedDebugAndroidTest`
 - In Windows PowerShell or cmd, use `.\gradlew.bat` in place of `./gradlew`.
 
-Before saying a task is done, run `/check` and show its result.
+Before saying a task is done, run `/check` and show its result, unless only Markdown files changed: no check reads them, and CI runs every check on the pull request.
 
 ## Rules
 
