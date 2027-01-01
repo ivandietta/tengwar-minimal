@@ -17,6 +17,9 @@ object TengwarIcons {
     val add: Painter
         @Composable get() = painterResource(R.drawable.ic_add)
 
+    val clear: Painter
+        @Composable get() = painterResource(R.drawable.ic_clear)
+
     val arrowUp: Painter
         @Composable get() = painterResource(R.drawable.ic_arrow_up)
 

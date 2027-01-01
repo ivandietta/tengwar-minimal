@@ -8,6 +8,12 @@
     <string name="home_swipe_up_hint">Swipe up for apps</string>
     <!-- Name of the screen that lists every app. Also the TalkBack action on Home that opens it. -->
     <string name="all_apps_title">All apps</string>
+    <!-- Hint in the search field of All apps while it is empty. TalkBack reads it too. -->
+    <string name="all_apps_search_hint">Search apps</string>
+    <!-- What TalkBack calls the cross in the search field of All apps, which deletes its text. -->
+    <string name="all_apps_clear_search">Clear search</string>
+    <!-- Shown in place of the results when no app has the searched text in its name. -->
+    <string name="all_apps_no_results">No apps found</string>
     <!-- Tag next to the name of a cloned app, a second copy that the user keeps for another account. -->
     <string name="all_apps_clone_tag">Clone</string>
     <!-- Tag next to the name of an app of the work profile. -->

@@ -14,7 +14,7 @@ How Tengwar Minimal looks and behaves: tokens, components, screens, copy and acc
 - **Home:** large clock and date at the top, the cards of the modules that are on, and pinned apps as large text at the bottom, within thumb reach. The card order is fixed.
 - **Palette:** Mono, light and dark, following the system theme. No dynamic color.
 - **Type:** Inter, bundled in the APK as its variable font, with its license text (OFL-1.1). No downloadable fonts: the Google Fonts provider depends on Google Play services.
-- **Icons:** for the UI only (back, add, arrows, chevrons, the pause mark). The app's own line glyphs, drawn as vector drawables: monochrome, 24 dp, about 1.75 dp stroke, round caps and joins. No icon set.
+- **Icons:** for the UI only (back, add, clear, arrows, chevrons, the pause mark). The app's own line glyphs, drawn as vector drawables: monochrome, 24 dp, about 1.75 dp stroke, round caps and joins. No icon set.
 - **App icon:** the maintainer's mark, one open stroke on a 4 × 4 grid that ends in a solid node, in Mono: #0D0D0D on #F2F2F2 in both themes. It is 44 dp wide with a 6.5 dp stroke, inside the 66 dp safe zone, with its square at the centre so that both far corners clear a round mask by the same margin. That is under the 48 dp logo of Android's guide, to leave room inside the mask; the heavier stroke keeps it legible. Adaptive, with a monochrome layer for themed icons. M5 reviews it with the rest of the brand.
 - **Launch:** the window and the splash screen fill with `background`, so the app opens without a flash. From Android 12 the splash screen shows the bare mark in `onBackground`.
 - **Edge to edge:** the app draws behind the system bars. Pad with window insets; the top offsets in the frames include the status bar and must not be hard-coded.
@@ -28,9 +28,9 @@ How Tengwar Minimal looks and behaves: tokens, components, screens, copy and acc
 | `background` | Screen background |
 | `onBackground` | Small text on the background (weekday, body text) and the fill of primary buttons |
 | `display` | Large text on the background: the clock and pinned app names |
-| `muted` | Secondary text on the background (date, hints) and the pause mark |
+| `muted` | Secondary text on the background (date, hints, the results after the best match) and the pause mark |
 | `disabled` | Text of a control that can't be used yet, such as "Open anyway in 3 s" |
-| `groupSurface` | Groups of rows in Settings, and the fill of a disabled primary button |
+| `groupSurface` | Groups of rows in Settings, the search field, and the fill of a disabled primary button |
 | `card1`, `onCard1`, `card1Muted` | Screen time card: fill, value, label |
 | `card2`, `onCard2`, `card2Muted` | Unlocks card |
 | `card3`, `onCard3`, `card3Muted` | Habits card |
@@ -79,7 +79,7 @@ A unit test in `:core:design-system` checks every pair. Lists have no divider co
 | body | 16 / 24 sp | 400 | 0 | Body text, list rows |
 | supporting | 14 / 20 sp | 400 | 0 | Secondary text in lists |
 | onboardingTitle | 32 / 40 sp | 600 | −0.5 sp | Onboarding step titles |
-| appListItem | 20 / 28 sp | 400 | 0 | Rows of All apps |
+| appListItem | 20 / 28 sp | 400; 600 for the best match of a search | 0 | Rows of All apps, and its search field |
 | tag | 12 / 16 sp | 500 | 0 | The "Work" and "Clone" tags |
 
 Inter's optical size (the variable font's `opsz` axis, 14 to 32) follows the text size, as CSS's `font-optical-sizing: auto` does: large text such as the clock gets Inter's display design.
@@ -114,6 +114,8 @@ The canvas uses fixed card heights. In code, use minimum heights and let text wr
 - TalkBack: "Read 20 pages, done today" or "Read 20 pages, not done yet", with the toggle state exposed.
 
 **PinnedAppRow.** The app name in the `pinnedApp` style and `display` color. Apps flagged for the pause show a pause mark after the name: two vertical bars, 14 dp, `muted`, with the content description "Instagram, opens after a pause". Up to 5 rows.
+
+**SearchField.** A pill as tall as the buttons (2.3), filled with `groupSurface`, with its text in `onBackground` and its hint in `muted`. While there is text, a cross in `muted` at the end deletes it and opens the keyboard. TalkBack: "Search apps" for the field and "Clear search" for the cross.
 
 **GestureHint.** "Swipe up for apps" with an up arrow, and "Swipe right for habits" with a right arrow while the Habits module is on; `hint` style, `muted`. A hint can be tapped while it shows, and it disappears once its gesture has been used.
 
@@ -150,8 +152,11 @@ Top to bottom: clock, date, module cards, flexible space, pinned apps, gesture h
 
 ### 4.2 All apps (`all-apps.png`, wireframe)
 
-- Search field at the top, with the placeholder "Search apps" and a 2 dp underline. The keyboard opens on entry and closes when the list scrolls. Enter opens the first result.
 - Alphabetical text list, 48 dp rows, 20 sp. No alphabetical index. Tengwar Minimal itself is not in it.
+- The search field, with the hint "Search apps", is at the bottom, right above the keyboard, so that one hand reaches it and its results. It is 8 dp from the edges, which lines its text up with the names. Where the list meets it, the list fades into the background (40 dp), until the last row comes into view.
+- The keyboard opens with the screen. It closes when the list scrolls and when the user leaves, for an app or for Home, and it is still closed when they come back.
+- A search finds the apps with the text in their name, and ignores case, accents, spaces and punctuation: "wifi" finds "Wi-Fi Analyzer". The names that start with the text come first, then the ones where a word does, and then the rest, each group in alphabetical order.
+- The results go up from the field, so the best match is always next to it. It is in semibold and the others in `muted`, because it is the one that the keyboard's Go key, an arrow, opens. When there are none, "No apps found" takes its place.
 - Work-profile apps carry a "Work" tag, and cloned apps a "Clone" tag: 12 sp, 1 dp outline, 4 dp radius. Of the apps with the same name, the user's own goes first, then the clone, then the work one.
 - The screen slides up over Home, and back down when it closes, in 250 ms; from Android 14, the back gesture drags it down. After opening an app, Back returns to the list where it was, and the Home button to Home, which shows at once.
 - Apps flagged for the pause show the pause mark and open the Pause screen.

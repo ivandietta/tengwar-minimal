@@ -5,14 +5,17 @@ import android.content.ComponentName
 import android.content.Intent
 import android.content.IntentFilter
 import android.provider.AlarmClock
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertContentDescriptionContains
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -32,6 +35,7 @@ import io.github.ivandietta.tengwarminimal.core.platform.time.FakeDeviceClock
 import io.github.ivandietta.tengwarminimal.data.CoreData
 import io.github.ivandietta.tengwarminimal.data.CoreDataRepository
 import io.github.ivandietta.tengwarminimal.data.FakeDataStore
+import io.github.ivandietta.tengwarminimal.keyboardOverride
 import io.github.ivandietta.tengwarminimal.textLayoutResult
 import java.time.Duration
 import java.time.Instant
@@ -267,6 +271,22 @@ class HomeScreenTest {
     }
 
     @Test
+    fun hint_keyboardOfAllAppsStillClosing_staysInItsPlace() {
+        var keyboard by mutableStateOf(0.dp)
+        composeRule.setContent {
+            DeviceConfigurationOverride(keyboardOverride(keyboard)) {
+                Home(at = "2026-12-01T09:41", showSwipeUpHint = true)
+            }
+        }
+        val hint = composeRule.onNodeWithText("Swipe up for apps")
+        val place = hint.getUnclippedBoundsInRoot()
+
+        keyboard = 300.dp
+
+        assertEquals(place, hint.getUnclippedBoundsInRoot())
+    }
+
+    @Test
     fun hint_gestureAlreadyUsed_isNotShown() {
         showHome(showSwipeUpHint = false)
 
@@ -290,15 +310,18 @@ class HomeScreenTest {
         is24HourFormat: Boolean = true,
         showSwipeUpHint: Boolean = false,
     ) {
+        composeRule.setContent { Home(at, is24HourFormat, showSwipeUpHint) }
+    }
+
+    @Composable
+    private fun Home(at: String, is24HourFormat: Boolean = true, showSwipeUpHint: Boolean = false) {
         val clockTime = ClockTime(LocalDateTime.parse(at).atZone(ZoneOffset.UTC), is24HourFormat)
-        composeRule.setContent {
-            TengwarMinimalTheme {
-                HomeScreen(
-                    uiState = HomeUiState(clockTime, showSwipeUpHint),
-                    onSwipeUp = { swipesUp++ },
-                    onOpenAllApps = { otherWaysToAllApps++ },
-                )
-            }
+        TengwarMinimalTheme {
+            HomeScreen(
+                uiState = HomeUiState(clockTime, showSwipeUpHint),
+                onSwipeUp = { swipesUp++ },
+                onOpenAllApps = { otherWaysToAllApps++ },
+            )
         }
     }
 }

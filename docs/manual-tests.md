@@ -50,18 +50,34 @@ On the debug build only, finish with `adb logcat -d -s StrictMode`. Expected: no
 
 ## M1: All apps
 
-On an emulator or device with API 29 or later, after `./gradlew installDebug`, with Tengwar Minimal as the home app. To see the hint again, clear the app's storage in its App info.
+On an emulator or device with API 29 or later, after `./gradlew installDebug`, with Tengwar Minimal as the home app. To see the hint again, clear the app's storage in its App info. The keyboard opens with the list, so going back to Home takes two steps: the first one closes the keyboard.
 
-1. On Home, tap "Swipe up for apps". Expected: the list slides up, in alphabetical order and without Tengwar Minimal. Go back. Expected: it slides down, and Home still shows the hint.
-2. Swipe up slowly from the middle of Home, and turn the screen off before you lift the finger. Expected: the phone comes back to Home, still with the hint. Swipe up again, to the end. Expected: the list opens. Go back. Expected: the hint is gone, and it does not come back after a "Force stop". With gesture navigation, a swipe up from the bottom edge is still Android's own gesture.
+1. On Home, tap "Swipe up for apps". Expected: the list slides up, in alphabetical order and without Tengwar Minimal. Go back to Home. Expected: it slides down, and Home still shows the hint.
+2. Swipe up slowly from the middle of Home, and turn the screen off before you lift the finger. Expected: the phone comes back to Home, still with the hint. Swipe up again, to the end. Expected: the list opens. Go back to Home. Expected: the hint is gone, and it does not come back after a "Force stop". With gesture navigation, a swipe up from the bottom edge is still Android's own gesture.
 3. With the list open, install an app, update it and uninstall it, such as with `adb install -r` and `adb uninstall`. Expected: its row appears, changes and goes while you watch.
 4. Scroll down and tap an app. Expected: it opens. Go back. Expected: the list is where it was. Tap an app again and press Home, once right after the tap and once later. Expected: Home shows at once, never the list, and the next swipe up opens the list from its top.
 5. Repeat step 4, and run `adb shell am kill io.github.ivandietta.tengwarminimal` each time an app has opened, so that Android has to create the launcher again. Expected: the same.
 6. Add a work profile. On an emulator, run `adb shell pm create-user --profileOf 0 --managed Work`, and then `adb shell am start-user` with the number that it prints. Expected: its apps appear in the open list with the "Work" tag, after the user's own apps with the same name, and a tap opens them in that profile (the status bar or the app switcher marks it). Then run `adb shell pm remove-user` with the same number. Expected: they go.
 7. On Android 15 or later, repeat step 6 with `--user-type android.os.usertype.profile.CLONE` in place of `--managed`. Expected: the tag is "Clone".
 8. Change the phone's language. Expected: the names and their order follow it.
-9. With gesture navigation on Android 14 or later, drag slowly from the side edge with the list open. Expected: the list goes down with the finger, over Home; dragging back leaves it open.
+9. With gesture navigation on Android 14 or later, close the keyboard and drag slowly from the side edge with the list open. Expected: the list goes down with the finger, over Home; dragging back leaves it open.
 10. Turn on TalkBack, touch the clock and open its actions. Expected: "All apps" is one of them, and opens the list, which TalkBack announces. A work app is read with its name and its tag.
 11. Set the font size and the display size to the largest. Expected: long names go on to more lines, the tags stay whole, and no text is clipped.
 
 On the debug build only, finish with the StrictMode check of the section above.
+
+## M1: search
+
+On an emulator or device with API 29 or later, after `./gradlew installDebug`, with Tengwar Minimal as the home app. Type on the keyboard of the screen.
+
+1. On Home, swipe up. Expected: the keyboard opens as the list slides up, with the search field right above it. The last row fades above the field.
+2. Type part of the name of an app, one letter at a time. Expected: the results follow each letter without a stutter and go up from the field, with the best match next to it, in bold. Tap the keyboard's arrow. Expected: that app opens. Go back. Expected: the same results, with the keyboard closed.
+3. Tap the cross. Expected: every app again, with the keyboard open. Type letters that no app has. Expected: "No apps found", right above the field.
+4. With auto-rotate on, type a letter and turn the phone. Expected: the keyboard stays open, and the next letter goes on in the same text. Turn it back.
+5. Delete the text and scroll the list. Expected: the keyboard closes and the field goes down with it, never behind it. At the end of the list, the last row doesn't fade. Tap the field. Expected: the keyboard opens.
+6. With the keyboard open, press Home. Expected: Home shows, and nothing on it moves while the keyboard closes. Swipe up. Expected: the field is empty.
+7. Search again, tap a result and run `adb shell am kill io.github.ivandietta.tengwarminimal`, so that Android has to create the launcher again. Go back. Expected: the same results, with the keyboard closed.
+8. Turn on TalkBack and open All apps. Expected: it reads "Search apps" for the field and "Clear search" for the cross, and says "No apps found" as soon as it shows.
+9. Set the font size and the display size to the largest. Expected: the field grows with its text, nothing is clipped, and the best match shows above the field with the keyboard open.
+
+On the debug build only, finish with the StrictMode check of the default home app's section.
