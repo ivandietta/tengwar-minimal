@@ -12,12 +12,12 @@ import android.content.pm.LauncherApps
 import android.content.res.Configuration
 import android.os.Build
 import android.os.Handler
+import android.os.LocaleList
 import android.os.Looper
 import android.os.Process
 import android.os.UserHandle
 import android.os.UserManager
 import androidx.core.content.ContextCompat
-import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -61,7 +61,7 @@ internal class AndroidInstalledApps(private val context: Context, scope: Corouti
     /**
      * Emits once it is listening, and then whenever the list can change: an app is installed,
      * removed, updated or turned off; a profile, such as the work one, comes or goes; or the
-     * language changes, and with it the names of the apps.
+     * languages change, and with them the names of the apps.
      */
     private fun changes(): Flow<Unit> = callbackFlow {
         val packages = PackagesCallback { trySend(Unit) }
@@ -79,18 +79,18 @@ internal class AndroidInstalledApps(private val context: Context, scope: Corouti
             IntentFilter().apply { profileActions().forEach(::addAction) },
             ContextCompat.RECEIVER_NOT_EXPORTED,
         )
-        val language = LanguageCallback(locale()) { trySend(Unit) }
-        context.registerComponentCallbacks(language)
+        val languages = LanguagesCallback(locales()) { trySend(Unit) }
+        context.registerComponentCallbacks(languages)
         trySend(Unit)
         awaitClose {
             launcherApps.unregisterCallback(packages)
             context.unregisterReceiver(profiles)
-            context.unregisterComponentCallbacks(language)
+            context.unregisterComponentCallbacks(languages)
         }
     }.conflate()
 
     private fun readApps(): List<InstalledApp> =
-        launcherApps.profiles.flatMap(::readApps).sortedByLabel(locale())
+        launcherApps.profiles.flatMap(::readApps).sortedByLabel(locales()[0])
 
     private fun readApps(profile: UserHandle): List<InstalledApp> = try {
         val type = typeOf(profile)
@@ -124,7 +124,7 @@ internal class AndroidInstalledApps(private val context: Context, scope: Corouti
         else -> ProfileType.PERSONAL
     }
 
-    private fun locale(): Locale = context.resources.configuration.locales[0]
+    private fun locales(): LocaleList = context.resources.configuration.locales
 }
 
 private fun LauncherActivityInfo.toInstalledApp(profileSerialNumber: Long, type: ProfileType) =
@@ -156,13 +156,15 @@ private class PackagesCallback(private val onChange: () -> Unit) : LauncherApps.
     ) = onChange()
 }
 
-/** Calls [onChange] when the app's language is no longer [locale], the one it had before. */
-private class LanguageCallback(private var locale: Locale, private val onChange: () -> Unit) :
+/**
+ * Calls [onChange] when the user's languages are no longer [locales], the ones from before. Each of
+ * them counts: an app with no translation for the first one shows its name in a later one.
+ */
+private class LanguagesCallback(private var locales: LocaleList, private val onChange: () -> Unit) :
     ComponentCallbacks {
     override fun onConfigurationChanged(newConfig: Configuration) {
-        val newLocale = newConfig.locales[0]
-        if (newLocale == locale) return
-        locale = newLocale
+        if (newConfig.locales == locales) return
+        locales = newConfig.locales
         onChange()
     }
 

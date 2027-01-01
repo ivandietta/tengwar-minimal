@@ -119,6 +119,39 @@ class MainActivityTest {
     }
 
     @Test
+    fun homeIntent_whileLookingAtAllApps_closesItWithItsTransition() {
+        Robolectric.buildActivity(MainActivity::class.java).use {
+            it.setup().windowFocusChanged(true)
+            openAllApps()
+            composeRule.mainClock.autoAdvance = false
+
+            it.pause().newIntent(homeIntent).resume()
+            composeRule.waitForIdle()
+
+            composeRule.mainClock.advanceTimeBy(100)
+            assertAllAppsIsOpen(true)
+            composeRule.mainClock.advanceTimeBy(900)
+            assertAllAppsIsOpen(false)
+        }
+    }
+
+    @Test
+    fun homeIntent_rightAfterOpeningAnApp_showsHomeAtOnce() {
+        Robolectric.buildActivity(MainActivity::class.java).use {
+            it.setup().windowFocusChanged(true)
+            openAllApps()
+            composeRule.mainClock.autoAdvance = false
+
+            // The app that opened has the focus, and Android hasn't stopped this activity yet.
+            it.pause().windowFocusChanged(false).newIntent(homeIntent).resume()
+            composeRule.waitForIdle()
+
+            composeRule.mainClock.advanceTimeBy(100)
+            assertAllAppsIsOpen(false)
+        }
+    }
+
+    @Test
     fun homeIntent_whileTheActivityIsCreatedAgain_returnsToHome() {
         val savedState = Bundle()
         Robolectric.buildActivity(MainActivity::class.java).use {

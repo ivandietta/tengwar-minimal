@@ -2,7 +2,7 @@
 
 **Minimalist Android launcher with on-device modules for screen time, habits and a pause before opening apps.**
 
-Last changed: 31 December 2026.
+Last changed: 1 January 2027.
 
 This brief says what we are building, why, and in what order. Each topic has one owner, in the table below, and other documents link to it instead of restating it. Documents state only current decisions; git history keeps the earlier ones. The [AI workflow log](ai-workflow.md) is the exception: each entry records its milestone as it happened.
 
@@ -99,7 +99,7 @@ The ADRs in `docs/decisions/` hold the context and consequences, one per area, a
 - The activity declares the `HOME` and `DEFAULT` categories. Asking to become the default goes through `RoleManager` with `ROLE_HOME`. Android then starts another activity for Home; the one that asked stays in Recents and gets the answer only when the user returns to it.
 - The activity is `singleTask`: pressing Home while the launcher is showing delivers a new intent to it and closes what the app opened in the same task. Return to the main page. From another app the same intent arrives, and if Android has to create the activity again, it arrives before the activity has content.
 - Back does nothing on the main page of the home app (design spec, 4.1). The activity asks `RoleManager` whether the app holds the home role each time it resumes, because the user can choose another home app while the activity stays alive. `enableOnBackInvokedCallback` turns predictive back on from Android 13; without it, apps get it only from Android 16.
-- `LauncherApps` lists the apps of the user and of their other profiles, such as the work one. The list follows installs, removals and updates (`LauncherApps.Callback`), profiles that come and go (`ACTION_PROFILE_ADDED` and `ACTION_PROFILE_REMOVED` from Android 14, and only the work profile's own broadcasts before it) and the language, without a restart.
+- `LauncherApps` lists the apps of the user and of their other profiles, such as the work one. The list follows installs, removals and updates (`LauncherApps.Callback`), profiles that come and go (`ACTION_PROFILE_ADDED` and `ACTION_PROFILE_REMOVED` from Android 14, and only the work profile's own broadcasts before it) and the phone's languages, without a restart.
 - Android names the type of a profile only from Android 15 (`LauncherUserInfo`). Before it, the work profile is the one whose apps Android gives a badge in their names (`getUserBadgedLabel`). Android 12 to 14 can badge cloned apps too, so there they pass for work apps.
 - The apps of a paused work profile stay in the list, and so do archived apps, from Android 15. When one is opened, Android offers to turn the profile back on or to restore the app.
 - The launcher process is restarted often, and `stateNotNeeded` lets Android restart Home in place. Keep startup light: nothing slow on the main thread, and no loading state when returning home. In debug builds, StrictMode logs disk and network access on the main thread.

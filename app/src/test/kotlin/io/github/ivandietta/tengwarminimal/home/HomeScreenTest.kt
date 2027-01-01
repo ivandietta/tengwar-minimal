@@ -5,6 +5,10 @@ import android.content.ComponentName
 import android.content.Intent
 import android.content.IntentFilter
 import android.provider.AlarmClock
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertContentDescriptionContains
 import androidx.compose.ui.test.assertHeightIsAtLeast
@@ -24,10 +28,17 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.ivandietta.tengwarminimal.core.designsystem.theme.TengwarMinimalTheme
 import io.github.ivandietta.tengwarminimal.core.platform.time.ClockTime
+import io.github.ivandietta.tengwarminimal.core.platform.time.FakeDeviceClock
+import io.github.ivandietta.tengwarminimal.data.CoreData
+import io.github.ivandietta.tengwarminimal.data.CoreDataRepository
+import io.github.ivandietta.tengwarminimal.data.FakeDataStore
 import io.github.ivandietta.tengwarminimal.textLayoutResult
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneOffset
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.TestCoroutineScheduler
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -38,6 +49,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "en-rUS")
 class HomeScreenTest {
@@ -53,6 +65,31 @@ class HomeScreenTest {
         showHome(at = "2026-12-01T09:41", is24HourFormat = true)
 
         composeRule.onNodeWithText("09:41").assertIsDisplayed()
+    }
+
+    @Test
+    fun clock_homeShownAgain_neverShowsTheOldTime() {
+        val clock = FakeDeviceClock(TestCoroutineScheduler(), Instant.parse("2026-12-01T09:41:00Z"))
+        val viewModel = HomeViewModel(clock, CoreDataRepository(FakeDataStore(CoreData())))
+        var isHomeShown by mutableStateOf(true)
+        composeRule.setContent {
+            TengwarMinimalTheme {
+                if (isHomeShown) HomeRoute(onOpenAllApps = {}, viewModel = viewModel)
+            }
+        }
+        composeRule.onNodeWithText("09:41").assertIsDisplayed()
+        composeRule.runOnIdle { isHomeShown = false }
+        composeRule.onNodeWithText("09:41").assertDoesNotExist()
+        clock.sleep(Duration.ofHours(1))
+
+        // Frame by frame, since Home draws the first one before it collects its state.
+        composeRule.mainClock.autoAdvance = false
+        composeRule.runOnIdle { isHomeShown = true }
+        repeat(5) {
+            composeRule.mainClock.advanceTimeByFrame()
+            composeRule.onNodeWithText("09:41").assertDoesNotExist()
+        }
+        composeRule.onNodeWithText("10:41").assertExists()
     }
 
     @Test
@@ -161,6 +198,46 @@ class HomeScreenTest {
 
         assertEquals(1, swipesUp)
         assertEquals(0, otherWaysToAllApps)
+    }
+
+    @Test
+    fun swipeUp_cancelled_doesNotOpenAllApps() {
+        showHome()
+
+        composeRule.onRoot().performTouchInput {
+            down(center)
+            repeat(10) { moveBy(Offset(0f, -20.dp.toPx())) }
+            cancel()
+        }
+
+        assertEquals(0, swipesUp)
+    }
+
+    @Test
+    fun swipeUp_fingerStopsSoonAndThenLifts_doesNotOpenAllApps() {
+        showHome()
+
+        composeRule.onRoot().performTouchInput {
+            down(center)
+            repeat(2) { moveBy(Offset(0f, -20.dp.toPx())) }
+            advanceEventTime(500)
+            up()
+        }
+
+        assertEquals(0, swipesUp)
+    }
+
+    @Test
+    fun swipeUp_twoShortSlowDrags_doNotAddUp() {
+        showHome()
+
+        repeat(2) {
+            composeRule.onRoot().performTouchInput {
+                swipeUp(startY = centerY, endY = centerY - 50.dp.toPx(), durationMillis = 2_000)
+            }
+        }
+
+        assertEquals(0, swipesUp)
     }
 
     @Test

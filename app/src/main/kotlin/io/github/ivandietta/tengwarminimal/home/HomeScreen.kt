@@ -8,8 +8,6 @@ import android.provider.AlarmClock
 import android.provider.CalendarContract
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -24,6 +22,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -54,7 +53,9 @@ fun HomeRoute(
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle(
+        initialValue = remember(viewModel) { viewModel.currentUiState() },
+    )
     HomeScreen(
         uiState = uiState,
         onSwipeUp = {
@@ -81,18 +82,12 @@ fun HomeScreen(
     // A swipe up from the bottom edge is Android's own Home gesture, so Home's starts above it.
     val insets = WindowInsets.safeDrawing
         .union(WindowInsets.mandatorySystemGestures.only(WindowInsetsSides.Bottom))
-    val swipeUp = rememberSwipeUpState(onSwipeUp)
     Column(
         modifier = modifier
             .fillMaxSize()
             .background(TengwarMinimalTheme.colors.background)
             .windowInsetsPadding(insets)
-            .draggable(
-                state = swipeUp.draggableState,
-                orientation = Orientation.Vertical,
-                onDragStarted = { swipeUp.start() },
-                onDragStopped = { velocity -> swipeUp.stop(velocity) },
-            )
+            .swipeUp(onSwipeUp)
             .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.SpaceBetween,
     ) {

@@ -28,9 +28,6 @@ import io.github.ivandietta.tengwarminimal.navigation.coreScreens
 class MainActivity : ComponentActivity() {
     private var isHomeApp by mutableStateOf(false)
 
-    /** Whether this activity is what the user is looking at, or was until a moment ago. */
-    private var isInFront = false
-
     /** Saved with the activity, so the screens stay open when Android creates it again. */
     private val backStack by saved(NavBackStackSerializer(NavKeySerializer<NavKey>())) {
         NavBackStack(HomeKey)
@@ -55,19 +52,16 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        // Pressing Home, or choosing Tengwar as the home app, sends this intent.
-        if (intent.hasCategory(Intent.CATEGORY_HOME)) navigator.returnToHome(isLooking = isInFront)
+        // Pressing Home, or choosing Tengwar as the home app, sends this intent. Right after the user
+        // opens an app, this activity isn't stopped yet, but its window has already lost the focus.
+        if (intent.hasCategory(Intent.CATEGORY_HOME)) {
+            navigator.returnToHome(isLooking = hasWindowFocus())
+        }
     }
 
     override fun onResume() {
         super.onResume()
-        isInFront = true
         // Every time, since the user can choose another home app while this activity stays alive.
         isHomeApp = getSystemService<RoleManager>()?.isRoleHeld(RoleManager.ROLE_HOME) == true
-    }
-
-    override fun onStop() {
-        isInFront = false
-        super.onStop()
     }
 }

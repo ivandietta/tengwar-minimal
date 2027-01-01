@@ -11,6 +11,9 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -50,6 +53,24 @@ class CoreDataRepositoryTest {
     @Test
     fun data_diskThatCanNotBeRead_isTheDefault() = runTest {
         assertEquals(CoreData(), CoreDataRepository(BrokenDataStore).data.first())
+    }
+
+    @Test
+    fun data_fileThatCanBeReadAgain_isWhatItHolds() = runTest {
+        // A folder in the place of the file can't be read.
+        file.mkdir()
+
+        withRepository {
+            val data = it.data
+                .onEach {
+                    file.delete()
+                    file.writeText("""{"hasSwipedUpForApps":true}""")
+                }
+                .take(2)
+                .toList()
+
+            assertEquals(listOf(CoreData(), CoreData(hasSwipedUpForApps = true)), data)
+        }
     }
 
     @Test

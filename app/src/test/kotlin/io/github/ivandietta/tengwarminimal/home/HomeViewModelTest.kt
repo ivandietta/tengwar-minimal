@@ -72,8 +72,9 @@ class HomeViewModelTest {
             viewModel.uiState.collect {}
         }
         onScreen.cancel()
-        // Off screen, the clock stops once its timeout ends, and the state keeps the old time.
-        advanceTimeBy(Duration.ofHours(1).toMillis())
+        runCurrent()
+        // The screen went off, and the device slept at once, so no timer moved in that hour.
+        clock.sleep(Duration.ofHours(1))
 
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             viewModel.uiState.collect {}
@@ -113,6 +114,23 @@ class HomeViewModelTest {
 
         viewModel.uiState.first { !it.showSwipeUpHint }
         assertTrue(coreData.data.first().hasSwipedUpForApps)
+    }
+
+    @Test
+    fun currentUiState_changesWhileOffScreen_hasThem() = runTest {
+        val clock = FakeDeviceClock(testScheduler, Instant.parse("2026-12-01T09:41:30Z"))
+        val viewModel = HomeViewModel(clock, CoreDataRepository(FakeDataStore(CoreData())))
+        assertTrue(viewModel.uiState.first { it.showSwipeUpHint }.showSwipeUpHint)
+        runCurrent()
+
+        // Nobody collects the state now.
+        clock.sleep(Duration.ofHours(1))
+        viewModel.onSwipeUp()
+        runCurrent()
+
+        val uiState = viewModel.currentUiState()
+        assertEquals(LocalTime.of(10, 41, 30), uiState.clockTime.dateTime.toLocalTime())
+        assertFalse(uiState.showSwipeUpHint)
     }
 
     private fun TestScope.homeViewModel(coreData: CoreData) = HomeViewModel(

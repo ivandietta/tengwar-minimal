@@ -18,10 +18,14 @@ import kotlinx.coroutines.launch
 /**
  * Home's state. The clock runs while Home is on screen, and each time it starts, it starts from the
  * current time: Home has no loading state, and coming back to Home doesn't show an old time.
+ *
+ * It stops as soon as Home leaves the screen, without the usual timeout: a phone that went to sleep
+ * before that timeout ended would come back to the same clock, waiting for the next minute with a
+ * timer that doesn't count the sleep.
  */
 @HiltViewModel
 class HomeViewModel @Inject constructor(
-    clock: DeviceClock,
+    private val clock: DeviceClock,
     private val coreData: CoreDataRepository,
 ) : ViewModel() {
     /** False until the stored data is read, so that the clock never waits for the disk. */
@@ -36,18 +40,18 @@ class HomeViewModel @Inject constructor(
     )
         .stateIn(
             scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
-            initialValue = HomeUiState(clock.currentTime()),
+            started = SharingStarted.WhileSubscribed(),
+            initialValue = currentUiState(),
         )
+
+    /**
+     * What Home shows now. Home starts from it each time it is shown, since [uiState] stays as Home
+     * left it until Home collects it again.
+     */
+    fun currentUiState(): HomeUiState = HomeUiState(clock.currentTime(), showSwipeUpHint.value)
 
     /** The user swiped up, so they know the gesture and its hint goes away for good. */
     fun onSwipeUp() {
         viewModelScope.launch { coreData.update { it.copy(hasSwipedUpForApps = true) } }
     }
 }
-
-/**
- * How long the clock keeps running once Home is off screen, so that a configuration change, such
- * as a rotation, doesn't restart it.
- */
-private const val STOP_TIMEOUT_MILLIS = 5_000L

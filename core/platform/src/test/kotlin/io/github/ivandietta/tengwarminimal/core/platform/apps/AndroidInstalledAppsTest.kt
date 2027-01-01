@@ -4,11 +4,15 @@ import android.app.Application
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Intent
+import android.content.res.Configuration
+import android.os.Build
+import android.os.LocaleList
 import android.os.Looper
 import android.os.Process
 import android.os.UserManager
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
@@ -27,11 +31,12 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.util.ReflectionHelpers
 
 // Android replaces a name that the fonts can't draw, and only native graphics have the fonts.
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(AndroidJUnit4::class)
-@Config(qualifiers = "en-rUS", shadows = [FakeLauncherApps::class])
+@Config(qualifiers = "en-rUS", shadows = [FakeLauncherApps::class, FakeProfileBadges::class])
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class AndroidInstalledAppsTest {
     private val application: Application = ApplicationProvider.getApplicationContext()
@@ -117,6 +122,22 @@ class AndroidInstalledAppsTest {
     }
 
     @Test
+    fun apps_laterLanguageChanges_takeTheirNewNames() = runTest {
+        launcherApps.addApp("org.example.clock", "Clock")
+        val installedApps = installedApps()
+
+        // The clock has no translation for the first language, so its name is in the second one.
+        launcherApps.setApps()
+        launcherApps.addApp("org.example.clock", "Reloj")
+        val config = Configuration(application.resources.configuration)
+        config.setLocales(LocaleList(Locale.US, Locale.forLanguageTag("es-ES")))
+        application.onConfigurationChanged(config)
+        idle()
+
+        assertEquals(listOf("Reloj"), installedApps.labels())
+    }
+
+    @Test
     fun apps_profileAdded_appear() = runTest {
         launcherApps.setApps("Clock")
         val installedApps = installedApps()
@@ -124,6 +145,20 @@ class AndroidInstalledAppsTest {
         val work = launcherApps.addProfile(UserManager.USER_TYPE_PROFILE_MANAGED)
         launcherApps.setApps("Calendar", profile = work)
         application.sendBroadcast(Intent(Intent.ACTION_PROFILE_ADDED))
+        idle()
+
+        assertEquals(listOf("Calendar", "Clock"), installedApps.labels())
+    }
+
+    @Test
+    fun apps_workProfileAddedBeforeAndroid14_appear() = runTest {
+        setAndroidVersion(Build.VERSION_CODES.TIRAMISU)
+        launcherApps.setApps("Clock")
+        val installedApps = installedApps()
+
+        val work = launcherApps.addProfile(UserManager.USER_TYPE_PROFILE_MANAGED)
+        launcherApps.setApps("Calendar", profile = work)
+        application.sendBroadcast(Intent(Intent.ACTION_MANAGED_PROFILE_ADDED))
         idle()
 
         assertEquals(listOf("Calendar", "Clock"), installedApps.labels())
@@ -146,6 +181,20 @@ class AndroidInstalledAppsTest {
                 ProfileType.WORK,
             ),
             installedApps().apps.value?.map { it.profileType },
+        )
+    }
+
+    @Test
+    fun apps_otherProfilesBeforeAndroid15_areForWorkIfAndroidBadgesThem() = runTest {
+        setAndroidVersion(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+        val work = launcherApps.addProfile(UserManager.USER_TYPE_PROFILE_MANAGED)
+        val other = launcherApps.addProfile("android.os.usertype.profile.NEW")
+        launcherApps.setApps("Clock", profile = work)
+        launcherApps.setApps("Radio", profile = other)
+
+        assertEquals(
+            listOf("Clock" to ProfileType.WORK, "Radio" to ProfileType.PERSONAL),
+            installedApps().apps.value?.map { it.label to it.profileType },
         )
     }
 
@@ -205,6 +254,10 @@ class AndroidInstalledAppsTest {
         val profile = userManager.getSerialNumberForUser(Process.myUserHandle())
         return AppId("org.example.clock", "org.example.clock.MainActivity", profile)
     }
+
+    /** Makes the code see this [version] of Android until the test ends (ADR-0002). */
+    private fun setAndroidVersion(version: Int) =
+        ReflectionHelpers.setStaticField(Build.VERSION::class.java, "SDK_INT", version)
 
     /** Delivers what the test sent to the main thread. */
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()

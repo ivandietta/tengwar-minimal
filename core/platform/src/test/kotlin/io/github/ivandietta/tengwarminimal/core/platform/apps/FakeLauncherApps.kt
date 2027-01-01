@@ -48,6 +48,9 @@ class FakeLauncherApps {
         return (userManager.userProfiles - profiles).single().also { profileTypes[it] = type }
     }
 
+    /** The type that [addProfile] gave this [profile], or null for the user's own. */
+    fun typeOf(profile: UserHandle): String? = profileTypes[profile]
+
     /** Makes the apps with these [labels] the only ones of the [profile]. */
     fun setApps(vararg labels: String, profile: UserHandle = Process.myUserHandle()) {
         activities[profile] = labels.map { activity(packageNameOf(it), it, profile) }
