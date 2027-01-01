@@ -227,7 +227,7 @@ Its slices are issues #26 to #39 in the [M1 milestone](https://github.com/ivandi
 **Loop for each slice of work**
 
 1. Each slice is an issue in its milestone, with acceptance criteria.
-2. In a fresh session, the maintainer runs `/slice <issue>`, and Claude proposes a plan whose every choice is a multiple-choice question; once all are answered, the plan is approved.
+2. In a fresh session, the maintainer runs `/slice <issue>`, and Claude proposes a plan whose every choice is a multiple-choice question; once all are answered, the plan is approved. The design spec is a starting point: each slice reconsiders the comfort, look and flow of its screens, and decides them on an interactive sketch before any Compose is written, unless the change is as small as a color or a text.
 3. Claude implements it on the slice's branch, with tests, runs `/check`, tries what shows on screen on the emulator with `/run-tengwar-minimal`, and commits.
 4. Claude runs `/review-branch` once: a subagent that did not write the change reviews the branch with `/code-review`, which follows `REVIEW.md`. From the session it gets at most the maintainer's messages and Claude's questions with their answers. Claude checks the findings and fixes the ones the maintainer picks; the fixes get another review only if the maintainer asks for one.
 5. When the maintainer asks, Claude pushes the branch, opens the pull request and fixes CI if it fails.

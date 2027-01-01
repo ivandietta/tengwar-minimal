@@ -20,7 +20,7 @@ Use the emulator, not the maintainer's phone, unless they ask: `layout` and `inp
 
    | To see | Read | Change |
    |---|---|---|
-   | The dark theme | `adb shell cmd uimode night` | `adb shell cmd uimode night yes` |
+   | The dark theme | `adb shell cmd uimode night` | `adb shell cmd uimode night yes`; API 29 locks the theme, so there run `adb root` first, and `adb unroot` after setting it back |
    | The largest text | `adb shell settings get system font_scale` | `adb shell settings put system font_scale 2.0`; if it read `null`, `adb shell settings delete system font_scale` removes it |
    | The largest display size, on a 420 dpi emulator | `adb shell wm density` | `adb shell wm density 540`; `reset` removes it |
    | The app in another language, from API 33 | `adb shell cmd locale get-app-locales io.github.ivandietta.tengwarminimal` | `adb shell cmd locale set-app-locales io.github.ivandietta.tengwarminimal --locales es-ES`; `--locales ""` removes it |
