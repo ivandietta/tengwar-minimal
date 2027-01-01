@@ -4,6 +4,7 @@ How Tengwar Minimal looks and behaves: tokens, components, screens, copy and acc
 
 ## How to use this file
 
+- This design is a starting point: each slice reconsiders it (brief, section 9).
 - Read the section for the screen you are building and open its image in `screens/` (names in section 4). Where an image and this file disagree, this file wins.
 - Sizes come from frames of 412 × 915 dp: 1 px on the canvas is 1 dp. Text sizes are sp.
 - Colors are tokens. No hex values in UI code: a new palette must only touch the theme.

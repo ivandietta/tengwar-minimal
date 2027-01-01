@@ -11,7 +11,7 @@ Closes #
 
 ## How it was verified
 
-- [ ] The checks pass (`/check`, or the command in `CONTRIBUTING.md`)
+- [ ] The checks pass (`/check`, or the command in `CONTRIBUTING.md`), or only Markdown files changed
 - [ ] Tried on a device or emulator (say which), or not needed because:
 
 ## Screenshots

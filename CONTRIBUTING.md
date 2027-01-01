@@ -12,7 +12,7 @@ Tengwar Minimal is a solo project for now. Issues are welcome: bug reports, idea
 
 ## Build and check
 
-See [Build from source](README.md#build-from-source) for what you need. Before opening a pull request, format the Kotlin code with ktlint, which follows the rules in `.editorconfig`:
+See [Build from source](README.md#build-from-source) for what you need. Before opening a pull request that changes more than Markdown files, format the Kotlin code with ktlint, which follows the rules in `.editorconfig`:
 
 ```bash
 ./gradlew ktlintFormat :build-logic:convention:ktlintFormat :build-logic-settings:convention:ktlintFormat
