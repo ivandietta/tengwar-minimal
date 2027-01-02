@@ -1,6 +1,6 @@
 ---
 name: review-branch
-description: Have the branch-reviewer agent review the current branch in the background, then check its findings and ask the maintainer which to fix. Use once per branch, when its work is committed and /check passes, before handing it over.
+description: Have the branch-reviewer agent review the current branch in the background, then check its findings and ask the maintainer which to fix. Use once per branch, when its work is committed and /check passes or is not needed, before handing it over.
 ---
 
 # Review the branch

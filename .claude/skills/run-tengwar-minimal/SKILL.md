@@ -20,7 +20,7 @@ Use the emulator, not the maintainer's phone, unless they ask: `layout` and `inp
 
    | To see | Read | Change |
    |---|---|---|
-   | The dark theme | `adb shell cmd uimode night` | `adb shell cmd uimode night yes` |
+   | The dark theme | `adb shell cmd uimode night` | `adb shell cmd uimode night yes`; API 29 locks the theme, so there run `adb root` first, which needs an image without Google Play, and `adb unroot` after setting it back |
    | The largest text | `adb shell settings get system font_scale` | `adb shell settings put system font_scale 2.0`; if it read `null`, `adb shell settings delete system font_scale` removes it |
    | The largest display size, on a 420 dpi emulator | `adb shell wm density` | `adb shell wm density 540`; `reset` removes it |
    | The app in another language, from API 33 | `adb shell cmd locale get-app-locales io.github.ivandietta.tengwarminimal` | `adb shell cmd locale set-app-locales io.github.ivandietta.tengwarminimal --locales es-ES`; `--locales ""` removes it |
@@ -28,6 +28,6 @@ Use the emulator, not the maintainer's phone, unless they ask: `layout` and `inp
 
    Before API 33, change the system language in Settings instead. The time zone and the 24-hour format are in `docs/manual-tests.md`.
 6. **Look for crashes.** In `adb logcat -d -b crash`, only the entries that name `io.github.ivandietta.tengwarminimal` count: the emulator's own processes crash too.
-7. **Leave the emulator as it was.** Set back every value you changed. If you started it, wait 15 seconds, run `adb shell sync` and then `android emulator stop <name>`: without the wait and the sync, a later cold start can lose the last change, such as an install or the home app. Report what you checked, on which device, and what you saw.
+7. **Leave the emulator as it was.** Set back every value you changed, and run `adb unroot` if you ran `adb root`. If you started it, wait 15 seconds, run `adb shell sync` and then `android emulator stop <name>`: without the wait and the sync, a later cold start can lose the last change, such as an install or the home app. Report what you checked, on which device, and what you saw.
 
 When a step here fails, find what works and propose the correction to the maintainer.

@@ -1,6 +1,6 @@
 ---
 name: check
-description: Format the Kotlin code, run the project's checks (build, unit tests, Android Lint, ktlint, the permission, license and module boundary checks, and the build logic tests) and report the result. Use before saying that a change is done.
+description: Format the Kotlin code, run the project's checks (build, unit tests, Android Lint, ktlint, the permission, license and module boundary checks, and the build logic tests) and report the result. Use before saying that a change is done, unless only Markdown files changed since it last passed.
 ---
 
 # Run the checks
